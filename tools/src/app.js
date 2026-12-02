@@ -16,7 +16,7 @@
   if (!prices || !Array.isArray(prices.items)) prices = { items: SEED, meta: seedMeta };
   let items = E.withIds(prices.items.map(x => ({ ...x })));
 
-  const S = Object.assign({ tab: 'budget', ramGb: '0', ramSt: '0', cur: 'usd', purpose: 'game', mon: false, kbm: false, branch: 'all', mode: 'wholesale', rate: 12000, markup: '0', ip: '1' }, store.get('settings', {}));
+  const S = Object.assign({ tab: 'budget', ramGb: '0', ramSt: '0', cur: 'usd', purpose: 'game', mon: false, kbm: false, branch: 'all', mode: 'wholesale', rate: 12000, markup: '0', ip: '1', fps: '1' }, store.get('settings', {}));
   if (S.v !== 2) { S.mode = 'wholesale'; S.v = 2; try { localStorage.setItem('xtech_settings', JSON.stringify(S)); } catch (e) { } }
   const markup = () => { const v = parseFloat(String(S.markup).replace(',', '.')); return v > 0 ? Math.round(v * 100) / 100 : 0; };
   let current = null; // {mode, parts, budget, purpose, notes, src, missing}
@@ -174,6 +174,10 @@
     const ckIcon = { ok: '✓', warn: '!', bad: '✕' };
     const ckHtml = ck.length ? `<div class="checks"><div class="ckh">Moslik tekshiruvi</div>${ck.map((c, i) => `<div class="ck ${c.st}"><span class="ci">${ckIcon[c.st]}</span><div><b>${esc(c.label)}</b><span>${esc(c.text)}</span>${fixes[i] ? `<button class="fix" data-fix="${i}">Tavsiya: ${esc(fixes[i].item.n)} — ${fmtUsd(P(fixes[i].item))}</button>` : ''}</div></div>`).join('')}</div>` : '';
     const capTxt = parts.cpu ? capability(parts, purpose) : '';
+    const fe = purpose === 'game' ? FPS.estimate(parts) : null;
+    const fpsHtml = fe ? `<div class="fps"><div class="fpsh"><span>🎮 O'yinlarda taxminiy FPS</span><span class="fpsl">${esc(fe.label)}</span></div>
+        <div class="seg sm" id="fpsSeg"><button data-v="1" class="${S.fps !== '0' ? 'on' : ''}">FPS bilan</button><button data-v="0" class="${S.fps === '0' ? 'on' : ''}">FPSsiz</button></div>
+        ${S.fps !== '0' ? `<div class="fpsg">${fe.rows.map(r => `<span>${esc(r.name)}</span><b class="${r.text === '—' ? 'na' : ''}">${esc(r.text)}</b>`).join('')}</div><div class="fpsn">${esc(fe.note)}</div>` : ''}</div>` : '';
     let badge = '';
     if (!isSpec) {
       const left = cur.budget - total;
@@ -189,6 +193,7 @@
         ${capTxt ? `<div class="cap"><b>Imkoniyati:</b> ${esc(capTxt)}</div>` : ''}
         ${!isSpec && cur.budget - total > cur.budget * 0.25 && cur.budget - total > 60 ? `<div class="note">Praysdagi eng kuchli mos yig'ma shu. Ortgan pulga monitor yoki boshqa qo'shimcha taklif qilishingiz mumkin.</div>` : ''}
         ${ckHtml}
+        ${fpsHtml}
         ${notes.length ? `<div class="notes">${notes.map(n => `<div class="note">${esc(n)}</div>`).join('')}</div>` : ''}
         ${showAi ? `<button class="btn2 ai" id="aiBtn">AI bilan aniqroq tekshirish</button>` : ''}
       </div>
@@ -200,6 +205,7 @@
         <button class="btn2" id="rebuildBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>${isSpec ? 'Qayta aniqlash' : 'Qaytadan'}</button>
       </div>`;
     el.querySelectorAll('.part[data-k]').forEach(b => b.onclick = () => openSwap(b.dataset.k));
+    el.querySelectorAll('#fpsSeg button').forEach(b => b.onclick = () => { S.fps = b.dataset.v; save(); render(); toast(S.fps === '0' ? 'FPS yashirildi (nusxa matnida ham)' : "FPS ko'rsatiladi va matnga qo'shiladi"); });
     el.querySelectorAll('#ipSeg button').forEach(b => b.onclick = () => { S.ip = b.dataset.v; save(); render(); toast(S.ip === '0' ? 'Qism narxlari yashirildi (nusxa matnida ham)' : "Qism narxlari ko'rsatiladi"); });
     el.querySelectorAll('.qtybar').forEach(q => q.querySelectorAll('button').forEach(b => b.onclick = () => {
       const k = q.dataset.k, x = cur.parts[k]; if (!x) return;
@@ -421,6 +427,13 @@
       const ck = E.checks(parts, pp);
       const need = E.psuNeed(parts.cpu, parts.gpu);
       if (ck.every(c => c.st === 'ok')) L.push(`✅ Barcha qismlar bir-biriga mos (iste'mol ~${need.load}W, blok pitaniya yetarli)`);
+    }
+    const fe = pp === 'game' && S.fps !== '0' ? FPS.estimate(parts) : null;
+    if (fe) {
+      L.push('');
+      L.push(`🎮 O'yinlarda taxminiy FPS (${fe.label}):`);
+      fe.rows.forEach(r => L.push(`${r.name} — ${r.text}`));
+      L.push(fe.note);
     }
     L.push('');
     L.push("✅ Kafolat 6 oy · Toshkent bo'ylab Yandex, viloyatlarga BTS orqali yetkazib beramiz");
