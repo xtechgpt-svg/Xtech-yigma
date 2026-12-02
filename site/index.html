@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0716">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="XTECH Yig'ma">
+<title>XTECH Yig'ma kalkulyatori</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
+<link rel="apple-touch-icon" href="icons/ios-apple-touch-icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0716; --bg2:#120c22; --card:#171029; --card2:#1e1535; --line:#2c2147;
+  --text:#f3effc; --muted:#a79bc4; --dim:#74689a;
+  --pur:#8b5cf6; --pur2:#a78bfa; --neon:#c084fc; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.4}
+body{min-height:100vh;background:
+  radial-gradient(600px 300px at 85% -60px,rgba(139,92,246,.28),transparent 70%),
+  radial-gradient(500px 260px at -10% 120px,rgba(192,132,252,.12),transparent 70%),var(--bg);background-repeat:no-repeat}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#c084fc);display:grid;place-items:center;box-shadow:0 0 24px rgba(168,85,247,.45)}
+.brand b{display:block;font-size:17px;letter-spacing:.08em;font-weight:800}
+.brand small{display:block;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.02em}
+.iconbtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.label{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em}
+.budget{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 14px}
+.budget:focus-within{border-color:var(--pur);box-shadow:0 0 0 3px rgba(139,92,246,.25)}
+.budget input{flex:1;min-width:0;border:0;background:transparent;outline:0;font-size:30px;font-weight:800;padding:6px 0}
+.budget input::placeholder{color:var(--dim)}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;border-radius:9px;padding:9px 10px;font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap}
+.seg button.on{background:var(--pur);color:#fff;box-shadow:0 2px 12px rgba(139,92,246,.4)}
+.cur{flex:0 0 auto}
+.cur button{padding:9px 12px}
+.hint{color:var(--muted);font-size:13px;margin-top:8px;min-height:18px}
+.purposes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pur{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 6px;text-align:center;font-weight:700;font-size:13px;color:var(--muted)}
+.pur svg{display:block;margin:0 auto 6px;opacity:.8}
+.pur.on{border-color:var(--pur);color:#fff;background:linear-gradient(180deg,rgba(139,92,246,.22),rgba(139,92,246,.06))}
+.pur.on svg{opacity:1;color:var(--neon)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.chip .box{width:18px;height:18px;border-radius:6px;border:2px solid var(--dim);display:grid;place-items:center}
+.chip.on{border-color:var(--pur);color:#fff}
+.chip.on .box{background:var(--pur);border-color:var(--pur)}
+.mt{margin-top:16px}
+.go{width:100%;border:0;border-radius:16px;padding:17px;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(135deg,#7c3aed,#a855f7);box-shadow:0 8px 28px rgba(139,92,246,.45);margin-top:4px}
+.go:active{transform:scale(.99)}
+.go:disabled{opacity:.5}
+
+/* Natija */
+#result{scroll-margin-top:12px}
+.sum{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.sum .t{font-size:34px;font-weight:800;line-height:1}
+.sum .s{color:var(--muted);font-size:14px;margin-top:6px;font-weight:600}
+.diff{font-size:13px;font-weight:700;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.diff.ok{background:rgba(74,222,128,.12);color:var(--ok)}
+.diff.over{background:rgba(248,113,113,.12);color:var(--bad)}
+.cap{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.cap b{color:var(--text)}
+.notes{margin-top:10px}
+.note{font-size:13px;color:var(--warn);background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.2);border-radius:10px;padding:8px 10px;margin-top:6px}
+.parts{display:flex;flex-direction:column;gap:8px}
+.part{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:left;width:100%}
+.part:active{background:var(--card2)}
+.pimg{flex:0 0 58px;width:58px;height:58px;border-radius:12px;background:radial-gradient(circle at 30% 20%,rgba(192,132,252,.25),rgba(139,92,246,.06));border:1px solid var(--line);display:grid;place-items:center;color:var(--neon);overflow:hidden}
+.pimg img{width:100%;height:100%;object-fit:cover}
+.pbody{flex:1;min-width:0}
+.pcat{font-size:11px;font-weight:800;color:var(--pur2);text-transform:uppercase;letter-spacing:.07em}
+.pname{font-weight:700;font-size:15px;line-height:1.25;margin:2px 0 3px;word-break:break-word}
+.pspec{font-size:12.5px;color:var(--muted)}
+.pright{flex:0 0 auto;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.pprice{font-weight:800;font-size:16px}
+.tag{font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.used{color:var(--warn);border-color:rgba(251,191,36,.35)}
+.part.empty{border-style:dashed;background:transparent;color:var(--muted)}
+.part.empty .pimg{opacity:.5}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn2{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn2.pri{background:var(--pur);border-color:var(--pur);color:#fff}
+.empty-state{color:var(--muted);text-align:center;padding:10px 6px;font-size:14px}
+
+/* Pastki oyna */
+.scrim{position:fixed;inset:0;background:rgba(5,3,10,.7);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{visibility:hidden;transition:transform .25s ease,visibility .25s;position:fixed;left:0;right:0;bottom:0;max-height:86vh;background:var(--bg2);border-top:1px solid var(--line);border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .25s ease;z-index:50;display:flex;flex-direction:column;max-width:600px;margin:0 auto}
+.sheet.on{transform:none;visibility:visible}
+.sheet .hd{padding:10px 16px 12px;border-bottom:1px solid var(--line)}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px}
+.sheet h3{margin:0;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+.sheet .bd{overflow:auto;padding:12px 16px calc(env(safe-area-inset-bottom) + 20px)}
+.x{border:0;background:var(--card);width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.search{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;outline:0;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:11px 12px;margin-bottom:7px}
+.opt.cur{border-color:var(--pur);background:linear-gradient(180deg,rgba(139,92,246,.18),rgba(139,92,246,.05))}
+.opt .on{flex:1;min-width:0}
+.opt .nm{font-weight:700;font-size:14.5px}
+.opt .sp{font-size:12px;color:var(--muted);margin-top:2px}
+.opt .pr{text-align:right;font-weight:800;white-space:nowrap}
+.opt .dl{font-size:12px;font-weight:700}
+.dl.up{color:var(--bad)} .dl.dn{color:var(--ok)}
+.set{margin-bottom:18px}
+.set .label{margin-bottom:8px}
+.field{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;outline:0}
+.upl{display:block;border:1.5px dashed var(--pur);border-radius:14px;padding:16px;text-align:center;font-weight:800;color:var(--pur2);background:rgba(139,92,246,.06)}
+.upl input{display:none}
+.meta{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+.meta b{color:var(--text)}
+.small{font-size:12.5px;color:var(--dim);margin-top:6px}
+.linkbtn{border:0;background:none;color:var(--bad);font-weight:700;padding:8px 0;font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,30px);background:#fff;color:#1a1030;font-weight:800;padding:12px 18px;border-radius:999px;opacity:0;transition:.25s;z-index:80;font-size:14px;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+textarea.copy{width:100%;min-height:260px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font:13px/1.5 Manrope,sans-serif}
+.tabs{margin-bottom:14px}
+.tabs button{padding:11px 8px}
+textarea.spec{width:100%;min-height:150px;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--text);font:15px/1.5 Manrope,sans-serif;outline:0}
+textarea.spec:focus{border-color:var(--pur);box-shadow:0 0 0 3px rgba(139,92,246,.25)}
+#imgPrev{display:flex;gap:8px}
+.thumb{position:relative;width:52px;height:52px;border-radius:12px;overflow:hidden;border:1px solid var(--pur)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:12px;line-height:20px;padding:0}
+.chip.dis{opacity:.45;pointer-events:none}
+.src{font-size:12px;color:var(--dim);margin-top:3px}
+.tag.approx{color:var(--warn);border-color:rgba(251,191,36,.35)}
+.tag.miss{color:var(--bad);border-color:rgba(248,113,113,.35)}
+.tag.man{color:var(--pur2);border-color:rgba(167,139,250,.4)}
+.loading{display:flex;align-items:center;gap:12px;color:var(--muted);font-weight:600}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--neon);animation:sp 0.9s linear infinite;flex:0 0 auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.found{font-size:13px;color:var(--muted);margin-top:8px;font-weight:600}
+.ai{width:100%;margin-top:10px}
+.checks{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px}
+.ckh{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:13.5px;line-height:1.35}
+.ck b{display:block;font-size:13px}
+.ck span:not(.ci){color:var(--muted)}
+.ci{flex:0 0 20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;margin-top:1px}
+.ck.ok .ci{background:rgba(74,222,128,.15);color:var(--ok)}
+.ck.warn .ci{background:rgba(251,191,36,.15);color:var(--warn)}
+.ck.bad .ci{background:rgba(248,113,113,.15);color:var(--bad)}
+.ck.bad b{color:var(--bad)}
+.fix{display:block;margin-top:6px;border:1px solid var(--pur);background:rgba(139,92,246,.12);color:#fff;border-radius:10px;padding:7px 10px;font-weight:700;font-size:12.5px;text-align:left}
+.qtybar{display:flex;align-items:center;gap:10px;margin:-2px 0 2px;padding:8px 12px;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;background:var(--bg);font-size:13.5px;color:var(--muted)}
+.qtybar b{color:var(--text)}
+.qtybar .stp{display:flex;align-items:center;gap:0;margin-left:auto;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.qtybar .stp button{width:38px;height:34px;border:0;background:var(--card);font-size:18px;font-weight:800}
+.qtybar .stp button:disabled{opacity:.35}
+.qtybar .stp span{min-width:34px;text-align:center;font-weight:800;color:var(--text)}
+.part.hasq{border-radius:16px 16px 0 0}
+.instbtn[hidden]{display:none}
+.instbtn{display:flex;align-items:center;gap:6px;height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--pur);background:rgba(139,92,246,.15);color:#fff;font-weight:800;font-size:14px}
+.mkrow{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--muted);font-size:14px;font-weight:600}
+.mkbox{display:flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:800;color:var(--text)}
+.mkbox:focus-within{border-color:var(--pur)}
+.mkbox input{width:80px;border:0;background:transparent;outline:0;font-weight:800;font-size:16px}
+.iprow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+.iprow .label{margin:0}
+.seg.sm button{padding:7px 10px;font-size:13px}
+.brk{color:var(--muted);font-size:13px;margin-top:4px;font-weight:600}
+.foot{text-align:center;color:var(--dim);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></div>
+      <div><b>XTECH</b><small>Yig'ma kalkulyatori</small></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center"><button class="instbtn" id="installBtn" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>O'rnatish</button>
+    <button class="iconbtn" id="openSettings" aria-label="Sozlamalar">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button></div>
+  </header>
+
+  <div class="seg tabs" id="modeTabs"><button data-v="budget">Summa bo'yicha</button><button data-v="spec">Xarakteristika bo'yicha</button></div>
+
+  <section class="card" id="specCard" hidden>
+    <p class="label">Xarakteristikani tashlang</p>
+    <textarea id="specText" class="spec" rows="7" placeholder="Masalan:&#10;i5 12400F&#10;B760M DDR4&#10;16GB DDR4&#10;RTX 3060&#10;SSD 512GB&#10;650W"></textarea>
+    <div class="row mt" style="align-items:center">
+      <label class="chip" id="imgPick"><input type="file" id="imgIn" accept="image/*" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>Rasm qo'shish</label>
+      <div id="imgPrev"></div>
+      <button class="chip" id="clearSpec" style="margin-left:auto">Tozalash</button>
+    </div>
+    <div class="hint" id="specHint">Mijoz yozgan matnni nusxalab qo'ying yoki skrinshot/rasmni qo'shing.</div>
+  </section>
+
+  <section class="card" id="budgetCard">
+    <p class="label">Mijozning budjeti</p>
+    <div class="budget">
+      <input id="budget" inputmode="decimal" autocomplete="off" placeholder="0">
+      <div class="seg cur" id="curSeg"><button data-v="usd" class="on">$</button><button data-v="uzs">so'm</button></div>
+    </div>
+    <div class="hint" id="budgetHint">Summani kiriting</div>
+
+    <p class="label mt">Nima uchun?</p>
+    <div class="purposes" id="purposes">
+      <button class="pur on" data-v="game"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.4 1.8L9 15h6l1.6 1.8A3 3 0 0 0 22 15l-.7-6.4A4 4 0 0 0 17.3 5z"/></svg>O'yin</button>
+      <button class="pur" data-v="office"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>Ofis / uy</button>
+      <button class="pur" data-v="work"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3"/></svg>Montaj / dizayn</button>
+    </div>
+
+    <p class="label mt">Qo'shimcha</p>
+    <div class="row">
+      <button class="chip" id="optMon"><span class="box"></span>Monitor</button>
+      <button class="chip" id="optKbm"><span class="box"></span>Klaviatura + sichqoncha</button>
+    </div>
+
+    <p class="label mt">Operativ xotira</p>
+    <div class="seg" id="ramGbSeg"><button data-v="0">Avto</button><button data-v="8">8GB</button><button data-v="16">16GB</button><button data-v="32">32GB</button><button data-v="64">64GB</button></div>
+    <div class="seg" id="ramStSeg" style="margin-top:6px"><button data-v="0">Avto</button><button data-v="1">1 ta planka</button><button data-v="2">2 ta planka</button></div>
+  </section>
+
+  <section class="card">
+    <p class="label">Filial</p>
+    <div class="seg" id="branchSeg"><button data-v="all" class="on">Ikkalasi</button><button data-v="M">Malika</button><button data-v="A">Abu Saxiy</button></div>
+  </section>
+
+  <section class="card">
+    <p class="label">Ustama (umumiy summaga qo'shiladi)</p>
+    <div class="seg" id="mkSeg"><button data-v="0">Yo'q</button><button data-v="10">+$10</button><button data-v="20">+$20</button><button data-v="30">+$30</button><button data-v="50">+$50</button></div>
+    <div class="mkrow"><span>Boshqa summa:</span><div class="mkbox">$<input id="mkIn" inputmode="decimal" autocomplete="off" placeholder="0"></div></div>
+    <div class="hint" id="mkHint">Qismlar prays narxida hisoblanadi, ustama faqat jami summaga qo'shiladi.</div>
+  </section>
+
+  <button class="go" id="go">Yig'ib berish</button>
+
+  <section id="result" class="mt" hidden></section>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet"><div class="hd"><div class="grab"></div><h3><span id="sheetTitle"></span><button class="x" id="sheetX" aria-label="Yopish"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h3><div id="sheetHead"></div></div><div class="bd" id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* XTECH yig'ma kalkulyatori — hisoblash yadrosi (DOM'siz) */
+const ENGINE = (() => {
+  const BIG = new Set(['cpu', 'gpu', 'mb', 'ram', 'ssd', 'monitor']);
+  const CAT_NAMES = {
+    cpu: 'Protsessor', mb: 'Ona plata', ram: 'Operativ xotira', gpu: 'Videokarta',
+    ssd: 'SSD disk', psu: 'Blok pitaniya', case: 'Korpus', cooler: 'Kuler',
+    monitor: 'Monitor', kbm: 'Klaviatura + sichqoncha'
+  };
+  const ORDER = ['cpu', 'mb', 'ram', 'gpu', 'ssd', 'psu', 'cooler', 'case', 'monitor', 'kbm'];
+
+  /* ---------- Nomlardan xususiyatlarni ajratish ---------- */
+  const CPU_SCORE = {
+    '2100': 5, '2400': 8, '2600': 10, '3470': 9, '3770': 12, '4460': 11, '4790': 15,
+    '6100': 18, '6400': 22, '6500': 23, '7400': 24, '7500': 25, '8100': 26, '8400': 34, '9100': 27, '9400': 36,
+    '10100': 30, '10105': 31, '10400': 40, '10500': 41, '10700': 55, '11400': 48, '11500': 50, '11700': 62,
+    '12100': 45, '12300': 47, '13100': 47, '14100': 48, '12400': 60, '12500': 63, '12600': 68,
+    '13400': 70, '13490': 71, '13500': 76, '13600': 90, '14400': 72, '14500': 80, '14600': 95,
+    '12700': 88, '13700': 102, '14700': 108, '12900': 105, '13900': 118, '14900': 125
+  };
+  const AMD_SCORE = {
+    '3200g': 18, '3400g': 24, '4500': 42, '4600g': 44, '5500': 55, '5600': 62, '5600x': 64, '5600g': 50,
+    '5700g': 58, '5700x': 70, '5800x': 74, '5700x3d': 82, '5800x3d': 86, '5900x': 90, '5950x': 98,
+    '7500f': 75, '7600': 78, '7600x': 80, '7700': 88, '7700x': 90, '7800x3d': 110, '7900x': 108, '7950x': 120,
+    '8400f': 66, '8500g': 58, '8600g': 68, '8700g': 78, '9600': 86, '9600x': 88, '9700x': 95, '9800x3d': 125,
+    '9900x': 118, '9950x': 132
+  };
+  const GPU_TABLE = [
+    [/5090/, 210, 575, 1000], [/5080/, 145, 360, 850], [/5070\s*ti/, 125, 300, 750], [/5070/, 100, 250, 650], [/5060\s*ti/, 82, 180, 600],
+    [/5060/, 72, 145, 550], [/5050/, 58, 130, 550], [/4090/, 175, 450, 850], [/4080/, 135, 320, 750], [/4070\s*ti/, 115, 285, 700],
+    [/4070\s*super/, 105, 220, 650], [/4070/, 92, 200, 650], [/4060\s*ti/, 72, 165, 550], [/4060/, 62, 115, 550], [/3090/, 115, 350, 750],
+    [/3080/, 100, 320, 750], [/3070\s*ti/, 82, 290, 750], [/3070/, 78, 220, 650], [/3060\s*ti/, 64, 200, 600], [/3060/, 52, 170, 550],
+    [/3050/, 36, 130, 550], [/2080/, 70, 225, 650], [/2070\s*super/, 62, 215, 650], [/2070/, 54, 175, 550], [/2060\s*super/, 52, 175, 550],
+    [/2060/, 44, 160, 500], [/1660\s*(super|ti)/, 36, 125, 450], [/1660/, 32, 120, 450], [/1650/, 24, 75, 300], [/1050\s*ti/, 17, 75, 300],
+    [/1050/, 14, 75, 300], [/1030/, 8, 30, 300], [/gt\s*730/, 5, 40, 300], [/gt\s*710/, 3, 20, 300], [/gt\s*210/, 1, 30, 300],
+    [/9070\s*xt/, 128, 304, 750], [/9070/, 112, 220, 650], [/9060\s*xt/, 80, 160, 550], [/7900/, 140, 315, 800], [/7800\s*xt/, 98, 263, 700],
+    [/7700\s*xt/, 85, 245, 700], [/7600/, 58, 165, 550], [/6750/, 64, 250, 650], [/6700/, 62, 220, 650], [/6650/, 52, 180, 500],
+    [/6600/, 48, 132, 500], [/6500/, 22, 107, 400], [/rx\s*5700/, 46, 180, 600], [/rx\s*590/, 30, 225, 500], [/rx\s*580/, 28, 185, 500],
+    [/rx\s*570/, 24, 150, 450], [/rx\s*560/, 14, 80, 400], [/rx\s*550/, 10, 50, 400], [/arc\s*b580/, 70, 190, 550], [/arc\s*a770/, 60, 225, 650],
+    [/arc\s*a750/, 55, 225, 600], [/arc\s*a380/, 18, 75, 500]
+  ];
+  const CHIPSET = /\b([abhqzx])(\d{2,3})(m)?\b|\b([abhqzx])(\d{3})(m)?[-\s]/i;
+
+  function chipsetInfo(s) {
+    const m = s.match(/\b([abhqzx])(\d{2,3})(m?)(?=[\s\-]|$)/i) || s.match(/\b([abhqzx])(\d{2,3})(m?)/i);
+    if (!m) return null;
+    const L = m[1].toLowerCase(), num = +m[2];
+    const key = L + num;
+    let socket = null, ddr = null;
+    if (key === 'h61') { socket = '1155'; ddr = 3; }
+    else if (['h81', 'b85', 'h97', 'z97'].includes(key)) { socket = '1150'; ddr = 3; }
+    else if (['h110', 'b250', 'h310', 'b360', 'b365', 'z390', 'z370'].includes(key)) { socket = '1151'; ddr = 4; }
+    else if (['h410', 'h470', 'b460', 'h510', 'h511', 'b560', 'z490', 'z590'].includes(key)) { socket = '1200'; ddr = 4; }
+    else if (['h610', 'b660', 'h670', 'z690', 'b760', 'z790', 'h770'].includes(key)) { socket = '1700'; ddr = 4; }
+    else if (['h810', 'b860', 'z890'].includes(key)) { socket = '1851'; ddr = 5; }
+    else if (['a320', 'b350', 'b450', 'x470', 'a520', 'b550', 'x570'].includes(key)) { socket = 'AM4'; ddr = 4; }
+    else if (['a620', 'b650', 'x670', 'b840', 'b850', 'x870'].includes(key)) { socket = 'AM5'; ddr = 5; }
+    if (!socket) return null;
+    return { socket, ddr, matx: !!m[3] };
+  }
+
+  function info(it) {
+    if (it._i) return it._i;
+    const s = it.n.toLowerCase().replace(/ё/g, 'е').replace(/supper/g, 'super');
+    const used = /ishlatilgan|pull ?out|\bref\b|б\/у|\bused\b/.test(s);
+    let I = { used };
+    if (it.c === 'cpu') {
+      let m, socket = null, igpu = true, score = 40, watt = 0;
+      const wm = s.match(/(\d{2,3})\s*w\b/); if (wm) watt = +wm[1];
+      if (/ryzen/.test(s)) {
+        m = s.match(/ryzen\s*\d?\s*(\d{4})\s*(x3d|xt|x|gt|ge|g|f)?/);
+        const model = m ? +m[1] : 5600, suf = m && m[2] ? m[2] : '';
+        socket = model >= 7000 && model !== 8000 ? 'AM5' : 'AM4';
+        if (model >= 8000 && model < 9000) socket = 'AM5';
+        igpu = model >= 7000 ? !/f/.test(suf) : /g/.test(suf);
+        score = AMD_SCORE[model + suf] || AMD_SCORE[String(model)] || 50;
+        if (!watt) watt = suf.includes('x3d') ? 120 : (suf === 'x' ? 105 : 65);
+        if (suf.includes('x3d')) I.x3d = true;
+      } else if (/ultra/.test(s)) {
+        m = s.match(/ultra\s*([579])\s*(\d{3})\s*([a-z]*)/);
+        socket = '1851'; const suf = m ? m[3] : '';
+        igpu = !/f/.test(suf);
+        const t = m ? +m[1] : 5; score = { 5: 90, 7: 115, 9: 130 }[t] || 90;
+        if (!watt) watt = /k/.test(suf) ? 159 : 65;
+      } else if ((m = s.match(/i([3579])[\s\-]*(\d{4,5})\s*([a-z]{0,2})/))) {
+        const num = m[2], suf = m[3] || '';
+        const gen = num.length === 5 ? +num.slice(0, 2) : +num[0];
+        socket = gen <= 3 ? '1155' : gen <= 5 ? '1150' : gen <= 9 ? '1151' : gen <= 11 ? '1200' : '1700';
+        igpu = !/f/.test(suf);
+        score = CPU_SCORE[num] || ({ 3: 0.65, 5: 1, 7: 1.4, 9: 1.7 }[m[1]] * ({ 10: 40, 11: 48, 12: 60, 13: 70, 14: 72 }[gen] || 12));
+        if (/t/.test(suf)) score *= 0.82;
+        if (/k/.test(suf)) score *= 1.07;
+        if (!watt) {
+          const tier = +m[1];
+          if (/t/.test(suf)) watt = 35;
+          else if (gen >= 12) watt = tier === 3 ? 89 : tier === 5 ? (/k/.test(suf) ? 181 : (gen === 12 && +num < 12500 ? 117 : 148)) : tier === 7 ? (/k/.test(suf) ? 253 : 219) : 253;
+          else watt = /k/.test(suf) ? 125 : 65;
+        }
+      } else if ((m = s.match(/(pentium|celeron)\s*(gold)?\s*g?(\d{3,4})/))) {
+        const num = +m[3];
+        socket = num < 1000 ? '1155' : num < 4000 ? '1150' : num < 6000 ? '1151' : num < 7000 ? '1200' : '1700';
+        score = num < 1000 ? 3 : num < 6000 ? 8 : num < 7000 ? 15 : 20;
+        if (!watt) watt = 58;
+      }
+      I = { ...I, socket, igpu, score: Math.round(score), watt: watt || 65 };
+    } else if (it.c === 'gpu') {
+      let score = 20, watt = 120, rec = 450;
+      for (const [re, sc, w, r] of GPU_TABLE) if (re.test(s)) { score = sc; watt = w; rec = r; break; }
+      const vram = (s.match(/(\d{1,2})\s*gb/) || [])[1];
+      I = { ...I, score, watt, rec, vram: vram ? +vram : null };
+    } else if (it.c === 'mb') {
+      const ci = chipsetInfo(s) || {};
+      let ddr = ci.ddr || null;
+      const dm = s.match(/ddr\s*([345])/); if (dm) ddr = +dm[1];
+      let socket = ci.socket || null;
+      if (!socket) {
+        if (/amd?5/.test(s)) socket = 'AM5'; else if (/amd?4/.test(s)) socket = 'AM4';
+        else if (/1700/.test(s)) socket = '1700'; else if (/1200/.test(s)) socket = '1200';
+        else if (/1851/.test(s)) socket = '1851';
+      }
+      const matx = ci.matx || /oem|esonic|m-atx|matx|mini|\bm\.2\b.*nvme|\d{3}m\b|\d{3}\s?m[\s-]/.test(s);
+      I = { ...I, socket, ddr, atx: !matx };
+    } else if (it.c === 'ram') {
+      const dm = s.match(/ddr\s*([2345])/);
+      const kit = s.match(/\(\s*(\d)\s*[x\*×]\s*(\d+)/);
+      const gm = s.match(/(\d+)\s*gb/) || s.match(/ddr\s*\d\s+(\d{1,2})\s*\/\s*\d{4}/);
+      const gb = kit ? +kit[1] * +kit[2] : gm ? +gm[1] : 8;
+      const sp = s.match(/(\d{4})\s*(mhz)?/);
+      I = { ...I, ddr: dm ? +dm[1] : 4, gb, sticks: kit ? +kit[1] : 1, speed: sp ? +sp[1] : 0 };
+    } else if (it.c === 'ssd') {
+      const tb = s.match(/(\d+)\s*tb/), gbm = s.match(/(\d+)\s*gb/);
+      const gb = tb ? +tb[1] * 1000 : gbm ? +gbm[1] : 256;
+      const sp = s.match(/(\d{4})\s*mb\/s/);
+      I = { ...I, gb, nvme: /nvme|m\.2/.test(s), speed: sp ? +sp[1] : (/nvme/.test(s) ? 2500 : 500) };
+    } else if (it.c === 'psu') {
+      let wm = s.match(/(\d{3,4})\s*w/);
+      if (!wm) { const nums = (s.match(/\d{3,4}/g) || []).map(Number).filter(v => v >= 300 && v <= 1600); if (nums.length) wm = [0, nums[0]]; }
+      const q = /gold|platinum|titanium/.test(s) ? 3 : /80\s*\+|80\s*plus|bronze/.test(s) ? 2 : /^xtech|noname|oem/.test(s) ? 0 : 1;
+      I = { ...I, w: wm ? +wm[1] : 450, q };
+    } else if (it.c === 'case') {
+      I = { ...I, psu: /\d{3}\s*w/.test(s), mini: /mini/.test(s) };
+    } else if (it.c === 'cooler') {
+      const liquid = /suyuq|vodyan|vadinoy|водян|liqu|\baio\b|(240|280|360)\b/.test(s);
+      const p = it.p;
+      const tier = liquid ? (/360|280/.test(s) ? 5 : 4) : p < 5 ? 1 : p < 8 ? 2 : p < 20 ? 3 : p < 40 ? 3.5 : 4.5;
+      I = { ...I, liquid, tier };
+    } else if (it.c === 'monitor') {
+      const hz = +((s.match(/(\d{2,3})\s*hz/) || [])[1] || 60);
+      const im = s.match(/(\d{2}(?:\.\d)?)\s*["”'']/) || s.match(/\bm(2[2-9]|3[0-4])/) || s.match(/\b(2[2-9]|3[0-4])\dq/) || s.match(/\b(19|2[0-9]|3[0-4])\b(?!\s*(hz|мм|mm|кг))/);
+      const inch = im ? +im[1] : null;
+      const res = /4k|uhd/.test(s) ? 4 : /2k|wqhd|qhd|1440/.test(s) ? 2 : 1;
+      I = { ...I, hz, inch, res, score: hz * 0.4 + (inch || 24) * 2 + (res === 2 ? 40 : res === 4 ? 90 : 0) };
+    }
+    Object.defineProperty(it, '_i', { value: I, enumerable: false, writable: true });
+    return I;
+  }
+
+  /* ---------- Narxlar ---------- */
+  function price(it, mode) {
+    if (!it) return 0;
+    const base = it.p * (it.qty || 1);
+    return mode === 'retail' && BIG.has(it.c) ? base + 5 * (it.qty || 1) : base;
+  }
+
+  /* Bir xil xotiradan n dona (planka yoki to'plam) */
+  function ramQty(base, n) {
+    base = base.base || base;
+    if (n <= 1) return base;
+    const i = info(base);
+    const d = { ...base, qty: n, id: base.id + 'x' + n, base };
+    Object.defineProperty(d, '_i', { value: { ...i, gb: i.gb * n, sticks: i.sticks * n }, enumerable: false, writable: true });
+    return d;
+  }
+  /* Xotira variantlari: har bir planka 1 ta, 2 ta … maxQty tagacha */
+  function ramOptions(pool, maxQty = 2) {
+    const out = [];
+    for (const r of pool.filter(x => x.c === 'ram')) {
+      out.push(r);
+      const i = info(r);
+      if (i.sticks !== 1) continue;
+      for (let n = 2; n <= maxQty; n++) if (i.gb * n <= 128 && (n === 2 || n === 4)) out.push(ramQty(r, n));
+    }
+    return out;
+  }
+
+  function coolerNeed(cpu) {
+    const w = info(cpu).watt;
+    return w <= 65 ? 1 : w <= 117 ? 2 : w <= 165 ? 3 : 4;
+  }
+  /* Butun tizim iste'moli: protsessor + videokarta + ona plata/xotira/disk/ventilyatorlar (~50W),
+     ustiga 30% zaxira; videokarta ishlab chiqaruvchisi tavsiya qilgan quvvatdan kam bo'lmaydi */
+  function psuNeed(cpu, gpu) {
+    const cw = cpu ? info(cpu).watt : 65, gw = gpu ? info(gpu).watt : 0;
+    const load = cw + gw + 50;
+    const byLoad = Math.ceil(load * 1.3 / 50) * 50;
+    const rec = gpu ? info(gpu).rec : 0;
+    const w = Math.max(byLoad, rec, gpu ? 400 : 350);
+    const q = gpu || cw >= 150 ? 2 : 0;
+    return { w, q, gold: gw >= 250 || load >= 550, load: Math.round(load), rec };
+  }
+  function psuOk(psu, need) {
+    const i = info(psu);
+    return i.w >= need.w && i.q >= need.q && (!need.gold || i.q >= 3);
+  }
+  function caseOk(cs, mb, gpu, cpu) {
+    const ci = info(cs);
+    if (ci.psu && gpu) return false;
+    if (ci.mini && mb && info(mb).atx) return false;
+    if (ci.mini && ((gpu && info(gpu).watt > 150) || (cpu && info(cpu).watt > 165))) return false;
+    return true;
+  }
+  function mbOk(mb, cpu) {
+    if (!cpu || info(cpu).watt < 180) return true;
+    return !/oem|esonic|h61|h81|h410|h510|h511|h610|a520|a320/i.test(mb.n);
+  }
+
+  const PURPOSES = {
+    game: { label: "O'yin", minRam: b => (b < 420 ? 8 : 16), minSsd: b => (b < 380 ? 256 : 512), mon: 0.16 },
+    office: { label: 'Ofis / uy', minRam: b => (b < 260 ? 4 : 8), minSsd: b => (b < 200 ? 120 : 256), mon: 0.2 },
+    work: { label: 'Montaj / dizayn', minRam: b => (b < 700 ? 16 : 32), minSsd: b => 512, mon: 0.16 }
+  };
+
+  /* Protsessor ↔ videokarta muvozanati (o'yin uchun): 0.8 … 1.35 */
+  const BAL_MIN = 0.8, BAL_MAX = 1.35, WORK_GPU_MIN = 24, WORK_BAL_MAX = 2.2;
+  function balance(cpu, gpu) {
+    if (!cpu || !gpu) return null;
+    return info(cpu).score / Math.max(1, info(gpu).score);
+  }
+  function cpuGpuScore(purpose, cpu, gpu) {
+    const ci = info(cpu), gi = gpu ? info(gpu) : null;
+    const usedPen = (ci.used ? 0.97 : 1) * (gi && gi.used ? 0.97 : 1);
+    let s;
+    if (purpose === 'game') {
+      const cs = ci.score * (ci.x3d ? 1.15 : 1);
+      const gs = gi ? gi.score : 3;
+      const cap = gs + 10;
+      s = gs + Math.min(cs, cap) * 0.35 + Math.max(0, cs - cap) * 0.03;
+      if (cs < gs * 0.7) s -= (gs * 0.7 - cs) * 1.5;
+    } else if (purpose === 'work') {
+      s = ci.score + (gi ? gi.score * 0.6 : 0);
+    } else {
+      s = Math.min(ci.score, 72);
+      if (gi) s -= 4;
+    }
+    return s * usedPen;
+  }
+
+  function cheapest(list, mode, pred) {
+    let best = null, bp = Infinity;
+    for (const x of list) if (!pred || pred(x)) { const p = price(x, mode); if (p < bp) { bp = p; best = x; } }
+    return best;
+  }
+
+  /* ---------- Asosiy yig'ish ---------- */
+  function build(allItems, opts) {
+    const { budget, purpose = 'game', mode = 'retail', branch = 'all', monitor = false, kbm = false } = opts;
+    let ramGb = +opts.ramGb || 0, ramSticks = +opts.ramSticks || 0;
+    const P = PURPOSES[purpose];
+    const pool = allItems.filter(x => x.p > 0 && (branch === 'all' || x.b === branch));
+    const by = c => pool.filter(x => x.c === c);
+    const cpus = by('cpu').filter(x => info(x).socket);
+    const gpus = by('gpu'), mbs = by('mb').filter(x => info(x).socket && info(x).ddr);
+    const rams = ramOptions(pool, 4), ssds = by('ssd'), psus = by('psu'), cases = by('case'), coolers = by('cooler');
+    const mons = by('monitor'), kbms = by('kbm');
+    const warnings = [];
+
+    // Qo'shimchalar
+    const parts = {};
+    let rest = budget;
+    if (monitor && mons.length) {
+      const alloc = Math.max(budget * P.mon, 0);
+      const ok = mons.filter(m => price(m, mode) <= alloc);
+      parts.monitor = ok.length ? ok.sort((a, b) => info(b).score - info(a).score || price(a, mode) - price(b, mode))[0] : cheapest(mons, mode);
+      rest -= price(parts.monitor, mode);
+    }
+    if (kbm && kbms.length) {
+      const alloc = Math.max(6, budget * 0.02);
+      const ok = kbms.filter(m => price(m, mode) <= alloc);
+      parts.kbm = ok.length ? ok.sort((a, b) => price(b, mode) - price(a, mode))[0] : cheapest(kbms, mode);
+      rest -= price(parts.kbm, mode);
+    }
+
+    let minRam = P.minRam(budget), minSsd = P.minSsd(budget);
+    const ssdBase = cheapest(ssds, mode, s => info(s).gb >= minSsd * 0.9) || cheapest(ssds, mode);
+
+    // Platformalar: socket+ddr -> eng arzon (ona plata + RAM)
+    const platCache = {};
+    function platform(cpu, ramMin) {
+      const socket = info(cpu).socket, strong = info(cpu).watt >= 180;
+      const k = socket + '|' + ramMin + '|' + strong + '|' + ramGb + '|' + ramSticks;
+      if (k in platCache) return platCache[k];
+      let best = null;
+      for (const mb of mbs) {
+        if (info(mb).socket !== socket || !mbOk(mb, cpu)) continue;
+        // avto rejimda o'yin/montaj uchun 2 ta planka (dual channel) afzal: 1 ta plankaga ~$8 "jarima"
+        const dualBonus = x => (!ramSticks && purpose !== 'office' && info(x).sticks === 1 ? 8 : 0);
+        let r = null, rc = Infinity;
+        for (const x of rams) {
+          if (info(x).ddr !== info(mb).ddr) continue;
+          if (ramGb ? info(x).gb !== ramGb : info(x).gb < ramMin) continue;
+          if (ramSticks ? info(x).sticks !== ramSticks : info(x).sticks > 2) continue;
+          const c = price(x, mode) + dualBonus(x);
+          if (c < rc) { rc = c; r = x; }
+        }
+        if (!r) continue;
+        const c = price(mb, mode) + price(r, mode);
+        if (!best || c < best.cost) best = { mb, ram: r, cost: c };
+      }
+      return (platCache[k] = best);
+    }
+
+    function minRest(cpu, gpu, mb) {
+      const need = psuNeed(cpu, gpu);
+      const cool = cheapest(coolers, mode, c => info(c).tier >= coolerNeed(cpu)) || cheapest(coolers, mode);
+      const psu = cheapest(psus, mode, p => psuOk(p, need));
+      let caseOnly = cheapest(cases, mode, c => !info(c).psu && caseOk(c, mb, gpu, cpu));
+      let combo = cheapest(cases, mode, c => info(c).psu && caseOk(c, mb, gpu, cpu) && need.w <= 500 && need.q === 0);
+      let opt1 = psu && caseOnly ? { psu, cs: caseOnly, cost: price(psu, mode) + price(caseOnly, mode) } : null;
+      let opt2 = combo ? { psu: null, cs: combo, cost: price(combo, mode) } : null;
+      const pc = !opt1 ? opt2 : !opt2 ? opt1 : (opt2.cost < opt1.cost ? opt2 : opt1);
+      if (!pc || !cool) return null;
+      return { psu: pc.psu, cs: pc.cs, cooler: cool, cost: pc.cost + price(cool, mode) };
+    }
+
+    function search(ramMin, strict) {
+      let best = null;
+      for (const cpu of cpus) {
+        const ci = info(cpu);
+        const plat = platform(cpu, ramMin);
+        if (!plat) continue;
+        let gopts;
+        if (purpose === 'office') gopts = ci.igpu ? [null] : [cheapest(gpus, mode)];
+        else if (purpose === 'work') { const g = strict ? gpus.filter(x => info(x).score >= WORK_GPU_MIN) : gpus; gopts = ci.igpu && !(strict && budget >= 700) ? [null, ...g] : g; }
+        else gopts = ci.igpu ? [null, ...gpus] : gpus;
+        for (const gpu of gopts) {
+          if (gpu === undefined) continue;
+          if (strict && purpose === 'game' && gpu) { const b = balance(cpu, gpu); if (b < BAL_MIN || b > BAL_MAX) continue; }
+          if (strict && purpose === 'work' && gpu) { const b = balance(cpu, gpu); if (b < BAL_MIN || b > WORK_BAL_MAX) continue; }
+          const r = minRest(cpu, gpu, plat.mb);
+          if (!r) continue;
+          const cost = price(cpu, mode) + price(gpu, mode) + plat.cost + price(ssdBase, mode) + r.cost;
+          if (cost > rest) continue;
+          const sc = cpuGpuScore(purpose, cpu, gpu);
+          if (!best || sc > best.sc + 1e-9 || (Math.abs(sc - best.sc) < 1e-9 && cost < best.cost)) {
+            best = { sc, cost, cpu, gpu, mb: plat.mb, ram: plat.ram, ssd: ssdBase, psu: r.psu, case: r.cs, cooler: r.cooler };
+          }
+        }
+      }
+      return best;
+    }
+
+    function searchAll() {
+      let b = search(minRam, true);
+      if (!ramGb) while (!b && minRam > 4) { minRam = minRam / 2; b = search(minRam, true); }
+      if (!b) { minRam = P.minRam(budget); b = search(minRam, false); if (!ramGb) while (!b && minRam > 4) { minRam = minRam / 2; b = search(minRam, false); } }
+      return b;
+    }
+    const wantGb = ramGb, wantSt = ramSticks;
+    let best = searchAll();
+    // So'ralgan xotira varianti praysda yo'q yoki budjetga sig'masa — yaqiniga o'tamiz
+    if (!best && ramSticks) { ramSticks = 0; best = searchAll(); if (best) warnings.push(`${wantSt} ta plankali ${wantGb ? wantGb + 'GB ' : ''}xotira praysda yo'q yoki summaga sig'madi — boshqa planka soni qo'yildi`); }
+    while (!best && ramGb > 8) { ramGb = ramGb / 2; best = searchAll(); if (best) warnings.push(`${wantGb}GB xotira bu summaga sig'madi — ${ramGb}GB qo'yildi`); }
+    if (!best && ramGb) { ramGb = 0; minRam = P.minRam(budget); best = searchAll(); if (best) warnings.push(`${wantGb}GB xotira bu summaga sig'madi — kichikroq hajm qo'yildi`); }
+    if (!best) {
+      return { ok: false, reason: "Bu summaga prays bo'yicha yig'ma chiqmadi. Summani oshirib ko'ring.", parts };
+    }
+    Object.assign(parts, { cpu: best.cpu, gpu: best.gpu, mb: best.mb, ram: best.ram, ssd: best.ssd, psu: best.psu, case: best.case, cooler: best.cooler });
+
+    // Ortgan pulni foydali yangilashlarga sarflash
+    const total = () => Object.values(parts).reduce((a, x) => a + price(x, mode), 0);
+    const left = () => budget - total();
+    const ctx = { rams, ssds, psus, cases, coolers, mbs, mode, ramSticks: wantSt, ramLocked: !!wantGb };
+    const upgradeOrder = purpose === 'game'
+      ? [['ram', 16], ['ssd', 512], ['ssd', 1000], ['psu'], ['ram', 32], ['cooler'], ['case'], ['mb']]
+      : purpose === 'work'
+        ? [['ram', 32], ['ssd', 1000], ['psu'], ['cooler'], ['mb'], ['case'], ['ram', 64], ['ssd', 2000]]
+        : [['ssd', 256], ['ram', 8], ['ssd', 512], ['ram', 16], ['ssd', 1000], ['case'], ['mb']];
+    for (const [slot, target] of upgradeOrder) upgrade(parts, slot, target, left(), ctx, budget, purpose);
+
+    return { ok: true, parts, total: total(), budget, warnings, purpose };
+  }
+
+  function quality(slot, x) {
+    const i = info(x);
+    if (slot === 'ram') return i.gb * 100 + i.speed / 100 + (i.sticks >= 2 ? 5 : 0);
+    if (slot === 'ssd') return i.gb + (i.nvme ? 200 : 0) + i.speed / 100 - (i.used ? 50 : 0);
+    if (slot === 'psu') return i.q * 400 + i.w / 10;
+    if (slot === 'cooler') return i.tier * 100 + x.p;
+    return x.p;
+  }
+
+  function upgrade(parts, slot, target, money, ctx, budget, purpose) {
+    const { mode } = ctx;
+    const cur = parts[slot];
+    if (money <= 0.5) return;
+    if (slot === 'psu' && !cur) return;
+    if (slot === 'ram' && ctx.ramLocked) return;
+    if (slot === 'cooler' && parts.cpu && info(parts.cpu).watt <= 117) return;
+    const curP = price(cur, mode);
+    let cands = alternatives(parts, slot, ctx.all || null, ctx);
+    if (!cands) return;
+    const capFrac = { mb: 0.08, case: 0.05, cooler: 0.05, psu: 0.05 }[slot];
+    const cap = capFrac ? Math.max(8, budget * capFrac) : Infinity;
+    cands = cands.filter(x => x && price(x, mode) - curP <= Math.min(money, cap) && quality(slot, x) > (cur ? quality(slot, cur) : -1));
+    if (slot === 'ram') cands = cands.filter(x => ctx.ramSticks ? info(x).sticks === ctx.ramSticks : info(x).sticks <= 2);
+    if (slot === 'psu') { const need = psuNeed(parts.cpu, parts.gpu); cands = cands.filter(x => info(x).w <= need.w + 200 && (budget >= 900 || info(x).q > info(cur).q)); }
+    if (target) {
+      const key = slot === 'ram' ? 'gb' : 'gb';
+      const cg = cur ? info(cur)[key] : 0;
+      if (cg >= target) return;
+      cands = cands.filter(x => info(x)[key] >= target);
+      if (!cands.length) return;
+      // eng arzon, keyin sifatlirog'i
+      const nv = x => (slot === 'ssd' && info(x).nvme ? 15 : 0) + (info(x).used ? -10 : 0);
+      cands.sort((a, b) => (price(a, mode) - nv(a)) - (price(b, mode) - nv(b)) || quality(slot, b) - quality(slot, a));
+      parts[slot] = cands[0];
+      return;
+    }
+    if (!cands.length) return;
+    cands.sort((a, b) => quality(slot, b) - quality(slot, a) || price(a, mode) - price(b, mode));
+    parts[slot] = cands[0];
+  }
+
+  /* Hozirgi yig'maga mos muqobillar (o'sha slot uchun) */
+  function alternatives(parts, slot, _all, ctx) {
+    const { cpu, gpu, mb } = parts;
+    const list = {
+      ram: ctx.rams, ssd: ctx.ssds, psu: ctx.psus, case: ctx.cases, cooler: ctx.coolers, mb: ctx.mbs,
+      cpu: ctx.cpus, gpu: ctx.gpus, monitor: ctx.mons, kbm: ctx.kbms
+    }[slot] || [];
+    if (slot === 'ram') return list.filter(r => mb && info(r).ddr === info(mb).ddr);
+    if (slot === 'mb') return list.filter(m => cpu && info(m).socket === info(cpu).socket && mbOk(m, cpu) && info(m).ddr === info(parts.ram).ddr && (!parts.case || caseOk(parts.case, m, gpu, cpu)));
+    if (slot === 'psu') { const need = psuNeed(cpu, gpu); return list.filter(p => psuOk(p, need)); }
+    if (slot === 'cooler') return list.filter(c => info(c).tier >= coolerNeed(cpu));
+    if (slot === 'case') return list.filter(c => caseOk(c, mb, gpu, cpu) && (!!info(c).psu === !parts.psu));
+    if (slot === 'cpu') return list.filter(c => mb && info(c).socket === info(mb).socket && (gpu || info(c).igpu));
+    return list;
+  }
+
+  /* Foydalanuvchi qismni almashtirganda mos variantlar (qo'shimcha moslashtirish bilan) */
+  function swapOptions(allItems, parts, slot, opts) {
+    const { mode = 'retail', branch = 'all' } = opts;
+    const pool = allItems.filter(x => x.p > 0 && (branch === 'all' || x.b === branch));
+    const by = c => pool.filter(x => x.c === c);
+    const ctx = {
+      rams: ramOptions(pool), ssds: by('ssd'), psus: by('psu'), cases: by('case'), coolers: by('cooler'),
+      mbs: by('mb').filter(x => info(x).socket && info(x).ddr), cpus: by('cpu').filter(x => info(x).socket),
+      gpus: by('gpu'), mons: by('monitor'), kbms: by('kbm'), mode
+    };
+    let list;
+    if (slot === 'mb') list = ctx.mbs.filter(m => parts.cpu && info(m).socket === info(parts.cpu).socket && mbOk(m, parts.cpu));
+    else if (slot === 'cpu') list = ctx.cpus;
+    else if (slot === 'case') list = ctx.cases.filter(c => caseOk(c, parts.mb, parts.gpu, parts.cpu));
+    else list = alternatives(parts, slot, null, ctx);
+    return { list: list.slice().sort((a, b) => price(a, mode) - price(b, mode)), ctx };
+  }
+
+  /* Almashtirgandan keyin qolgan qismlarni mos holga keltirish */
+  function applySwap(allItems, parts, slot, item, opts) {
+    const { mode = 'retail', branch = 'all' } = opts;
+    const np = { ...parts };
+    const notes = [];
+    if (item === null) delete np[slot]; else np[slot] = item;
+    const { ctx } = swapOptions(allItems, np, slot, opts);
+    // CPU socket o'zgarsa -> ona plata va RAM
+    if (np.cpu && np.mb && info(np.cpu).socket !== info(np.mb).socket) {
+      const prevRam = np.ram ? info(np.ram).gb : 8;
+      let bestMb = null, bestRam = null, bc = Infinity;
+      for (const m of ctx.mbs.filter(m => info(m).socket === info(np.cpu).socket)) {
+        const r = cheapest(ctx.rams, mode, x => info(x).ddr === info(m).ddr && info(x).gb >= prevRam) || cheapest(ctx.rams, mode, x => info(x).ddr === info(m).ddr);
+        if (!r) continue;
+        const c = price(m, mode) + price(r, mode);
+        if (c < bc) { bc = c; bestMb = m; bestRam = r; }
+      }
+      if (bestMb) { np.mb = bestMb; np.ram = bestRam; notes.push("Ona plata va xotira yangi protsessorga moslab almashtirildi"); }
+      else notes.push("Diqqat: bu protsessorga mos ona plata praysda yo'q");
+    }
+    if (np.mb && np.ram && info(np.mb).ddr !== info(np.ram).ddr) {
+      const prev = info(np.ram).gb;
+      const r = cheapest(ctx.rams, mode, x => info(x).ddr === info(np.mb).ddr && info(x).gb >= prev) || cheapest(ctx.rams, mode, x => info(x).ddr === info(np.mb).ddr);
+      if (r) { np.ram = r; notes.push(`Xotira DDR${info(np.mb).ddr} ga almashtirildi`); }
+    }
+    if (np.cpu && !np.gpu && !info(np.cpu).igpu) notes.push("Diqqat: bu protsessorda ichki grafika yo'q — videokarta kerak");
+    if (np.cpu) {
+      const need = psuNeed(np.cpu, np.gpu);
+      const caseHasPsu = np.case && info(np.case).psu;
+      if (caseHasPsu && np.gpu) {
+        np.case = cheapest(ctx.cases, mode, c => !info(c).psu && caseOk(c, np.mb, np.gpu, np.cpu));
+        notes.push("Korpus alohida blok pitaniya bilan almashtirildi");
+      }
+      const hasPsu = np.case && info(np.case).psu;
+      if (!hasPsu && (!np.psu || !psuOk(np.psu, need))) {
+        const p = cheapest(ctx.psus, mode, x => psuOk(x, need));
+        if (p) { np.psu = p; notes.push(`Blok pitaniya ${info(p).w}W ga moslandi`); }
+      }
+      if (hasPsu && np.psu && slot !== 'psu') delete np.psu;
+      if (np.cooler && info(np.cooler).tier < coolerNeed(np.cpu)) {
+        const c = cheapest(ctx.coolers, mode, x => info(x).tier >= coolerNeed(np.cpu));
+        if (c) { np.cooler = c; notes.push('Kuler kuchliroqqa almashtirildi'); }
+      }
+      if (np.case && np.mb && info(np.mb).atx && info(np.case).mini) {
+        const c = cheapest(ctx.cases, mode, x => caseOk(x, np.mb, np.gpu, np.cpu) && !info(x).psu);
+        if (c) { np.case = c; notes.push("Korpus katta ona plataga moslandi"); }
+      }
+    }
+    return { parts: np, notes };
+  }
+
+  /* Moslik tekshiruvi: [{label, st: 'ok'|'warn'|'bad', text}] */
+  function checks(parts, purpose) {
+    const out = [];
+    const { cpu, mb, ram, gpu, psu, cooler } = parts;
+    const sock = x => x ? (String(x).startsWith('AM') ? x : 'LGA' + x) : '?';
+    if (cpu && mb) {
+      const a = info(cpu).socket, b = info(mb).socket;
+      out.push(a && b && a !== b ? { label: 'Soket', st: 'bad', text: `Mos emas: protsessor ${sock(a)}, ona plata ${sock(b)}` }
+        : { label: 'Soket', st: 'ok', text: `${sock(a || b)} — mos` });
+      if (!mbOk(mb, cpu)) out.push({ label: 'Ona plata quvvati', st: 'warn', text: 'Bu kuchli protsessor uchun ona plata zaif — B760/Z790 tavsiya' });
+    }
+    if (mb && ram) {
+      const a = info(mb).ddr, b = info(ram).ddr;
+      out.push(a && a !== b ? { label: 'Xotira turi', st: 'bad', text: `Mos emas: ona plata DDR${a}, xotira DDR${b}` }
+        : { label: 'Xotira turi', st: 'ok', text: `DDR${b} — mos` });
+    }
+    if (ram) {
+      const st = info(ram).sticks;
+      if (st === 1) out.push({ label: 'Xotira kanali', st: 'warn', text: "1 ta planka — bir kanalli rejim. 2 ta planka (masalan 2×8GB) o'yin va grafikada 10–20% tezroq" });
+      else if (st % 2) out.push({ label: 'Xotira kanali', st: 'warn', text: `${st} ta planka — kanallar teng bo'lmaydi, 2 yoki 4 ta planka tavsiya` });
+      else out.push({ label: 'Xotira kanali', st: 'ok', text: `${st} ta planka — ikki kanalli rejim (dual channel)` });
+      if (st > 2 && mb && !info(mb).atx) out.push({ label: 'Xotira slotlari', st: 'warn', text: `${st} ta planka: ko'p kichik (mATX) platalarda 2 ta slot bo'ladi — ona platani tekshiring` });
+    }
+    if (cpu) {
+      if (!gpu) out.push(info(cpu).igpu ? { label: 'Grafika', st: 'ok', text: "Protsessorning ichki grafikasi ishlatiladi" }
+        : { label: 'Grafika', st: 'bad', text: "Protsessorda ichki grafika yo'q — videokarta kerak" });
+      else {
+        const b = balance(cpu, gpu);
+        if (b < BAL_MIN) out.push({ label: 'Protsessor ↔ videokarta', st: 'warn', text: 'Protsessor videokartaga nisbatan kuchsiz — videokarta to\'liq ishlamaydi' });
+        else if (purpose === 'work' ? b > WORK_BAL_MAX : b > BAL_MAX) out.push({ label: 'Protsessor ↔ videokarta', st: 'warn', text: "Protsessor videokartadan ancha kuchli — o'yinda ortiqcha, pulni videokartaga sarflash foydaliroq" });
+        else out.push({ label: 'Protsessor ↔ videokarta', st: 'ok', text: 'Kuchi bir-biriga mos' });
+      }
+      const need = psuNeed(cpu, gpu);
+      const inCase = parts.case && info(parts.case).psu;
+      if (psu || inCase) {
+        const w = psu ? info(psu).w : 500, ok = psu ? psuOk(psu, need) : need.w <= 500 && need.q === 0;
+        const why = psu && info(psu).w >= need.w && !ok ? ' (sifati past: 80 Plus' + (need.gold ? ' Gold' : '') + ' kerak)' : '';
+        out.push({ label: 'Blok pitaniya', st: ok ? 'ok' : 'bad', text: `Iste'mol ~${need.load}W · kerak kamida ${need.w}W${need.rec ? ` (videokarta tavsiyasi ${need.rec}W)` : ''} · tanlangan ${w}W${why}` });
+      } else out.push({ label: 'Blok pitaniya', st: 'bad', text: `Blok pitaniya yo'q — kamida ${need.w}W kerak` });
+      if (cooler) out.push(info(cooler).tier >= coolerNeed(cpu) ? { label: 'Kuler', st: 'ok', text: `~${info(cpu).watt}W protsessorga yetarli` }
+        : { label: 'Kuler', st: 'warn', text: `Bu protsessor (~${info(cpu).watt}W) uchun kuler kuchsiz` });
+    }
+    return out;
+  }
+
+  function total(parts, mode) { return Object.values(parts).reduce((a, x) => a + price(x, mode), 0); }
+
+  /* Qisqa xarakteristika satri */
+  function spec(it) {
+    const i = info(it);
+    switch (it.c) {
+      case 'cpu': return [i.socket && (i.socket.startsWith('AM') ? i.socket : 'LGA' + i.socket), i.igpu ? 'ichki grafika bor' : 'ichki grafikasiz', `~${i.watt}W`].filter(Boolean).join(' · ');
+      case 'mb': return [i.socket && (i.socket.startsWith('AM') ? i.socket : 'LGA' + i.socket), 'DDR' + i.ddr, i.atx ? 'ATX' : 'mATX'].join(' · ');
+      case 'ram': return `${i.gb} GB · DDR${i.ddr}` + (i.sticks > 1 ? ` · ${i.sticks} planka` : '') + (i.speed ? ` · ${i.speed} MHz` : '');
+      case 'gpu': return [i.vram ? i.vram + ' GB' : '', `~${i.watt}W`].filter(Boolean).join(' · ');
+      case 'ssd': return `${i.gb >= 1000 ? i.gb / 1000 + ' TB' : i.gb + ' GB'} · ${i.nvme ? 'NVMe (tez)' : 'SATA'}`;
+      case 'psu': return `${i.w}W` + (i.q >= 3 ? ' · 80+ Gold' : i.q === 2 ? ' · 80+' : '');
+      case 'case': return i.psu ? "Blok pitaniya ichida" : (i.mini ? 'Mini korpus' : 'Standart korpus');
+      case 'cooler': return i.liquid ? "Suyuq sovutish" : 'Havo kuleri';
+      case 'monitor': return (i.inch ? `${i.inch}" · ` : '') + `${i.hz} Hz` + (i.res === 2 ? ' · 2K' : i.res === 4 ? ' · 4K' : ' · Full HD');
+      default: return '';
+    }
+  }
+
+  /* ---------- XLSX prays-listni o'qish ---------- */
+  const TITLE_RULES = [
+    ['skip', /моноблок|monoblok|\baio\b|all ?in ?one|панел|panel|\bops\b|ноутбук|laptop|noutbuk|принтер|printer/],
+    ['cooler', /кулер|cooler|охлажд|vodyan|водян|sovut/],
+    ['cpu', /процессор|protsessor|\bcpu\b|processor/],
+    ['gpu', /видеокарт|videokart|\bgpu\b|graphics/],
+    ['mb', /материн|motherboard|ona plata|mainboard/],
+    ['ram', /оператив|\bram\b|память|xotira|\bddr/],
+    ['ssd', /ssd|hdd|накопит|nakopit|жестк/],
+    ['psu', /блок пит|blok pit|power supply|\bpsu\b/],
+    ['case', /корпус|\bcase\b|korpus/],
+    ['monitor', /монитор|monitor/],
+    ['kbm', /клавиат|keyboard|klaviatura|комплект|combo/]
+  ];
+  function classifyName(s) {
+    if (/моноблок|monoblok|\baio\b|\bops\b|интерактив|interaktiv|ноутбук|laptop|sodimm|so-dimm|usb\s*(1|2|3|4)\s*tb|вебкамер|webcam|веб-камер/.test(s)) return null;
+    if (/\b(rtx|gtx)\s?\d{3,4}|\brtx\b|\bgtx\b|\brx\s?\d{3,4}|\bgt\s?\d{3,4}|radeon|geforce|\barc\s?[ab]\d/.test(s)) return 'gpu';
+    if (/ryzen|core\s?i[3579]|\bi[3579][\s-]\d{4}|pentium|celeron|core\s?ultra/.test(s) && !/\b[hbz]\d{2,3}m?\b.*(ddr|lga)/.test(s)) return 'cpu';
+    if (/\b(h61|h81|h110|h310|h410|h510|h511|h610|b250|b360|b460|b560|b660|b760|z690|z790|a320|a520|b450|b550|x570|a620|b650|b850|x670|x870|b860|z890|h810)m?\b/.test(s)) return 'mb';
+    if (/ddr\s?[2345]/.test(s)) return 'ram';
+    if (/\bssd\b|nvme/.test(s)) return 'ssd';
+    if (/\bhdd\b/.test(s)) return null;
+    if (/корпус|\bcase\b/.test(s)) return 'case';
+    if (/\d{3,4}\s?w\b/.test(s) && /power|блок|psu|80\s?\+|80\s?plus|gold|bronze|x-power|deepcool|thermaltake|cougar|huntkey|zalman/.test(s)) return 'psu';
+    if (/кулер|cooler|водян|liquid|vodyanka/.test(s)) return 'cooler';
+    if (/(\d{2}(\.\d)?\s?["”])|\d{2,3}\s?hz/.test(s)) return 'monitor';
+    return null;
+  }
+  function classify(title, name) {
+    const s = name.toLowerCase();
+    const t = (title || '').toLowerCase();
+    let tc = null;
+    for (const [c, re] of TITLE_RULES) if (re.test(t)) { tc = c; break; }
+    const nc = classifyName(s);
+    if (tc === 'skip') return null;
+    if (/ноутбук|laptop|sodimm|so-dimm/.test(s)) return null;
+    if (tc === 'ram' && /usb|toshiba|внешн/.test(s)) return null;
+    if (tc === 'ssd' && /\bhdd\b|seagate|toshiba|wd\s/.test(s) && !/ssd/.test(s)) return null;
+    if (tc === 'kbm') return /combo|комплект|набор|\bset\b|to'plam|\+\s*(mouse|мыш)|клавиатура\s*(\+|и)\s*мыш/.test(s) ? 'kbm' : null;
+    if (tc === 'monitor' && /вебкамер|webcam|веб-камер/.test(s)) return null;
+    // korpus ventilyatorlari protsessor kuleri emas
+    if (tc === 'cooler' && /sys\s*cooler|\b1[24]0\s?mm\b|\b1[24]\s?sm\b|case\s*fan|ventilyator|вентилятор/.test(s) && !/cpu|процессор/.test(s)) return null;
+    if (tc) return tc;
+    // sarlavhasi bor, lekin kompyuter qismi bo'lmagan blok (sichqoncha, quloqchin, kronshteyn...)
+    if (t.trim()) return null;
+    return nc;
+  }
+  function num(v) {
+    if (v === null || v === undefined || v === '') return NaN;
+    if (typeof v === 'number') return v;
+    let s = String(v).replace(/\s/g, '').replace(',', '.').replace(/[^\d.]/g, '');
+    s = s.replace(/\.+$/, '');
+    return s ? parseFloat(s) : NaN;
+  }
+  /* sheets: [{name, rows: [[...]...]}] */
+  function parseSheets(sheets, branch) {
+    const items = [];
+    const stats = { blocks: 0, skippedNoPrice: 0 };
+    const scratch = n => /^(лист|sheet)\s*\d+$/i.test(String(n || '').trim());
+    const useSheets = sheets.some(sh => !scratch(sh.name)) ? sheets.filter(sh => !scratch(sh.name)) : sheets;
+    for (const sh of useSheets) {
+      const rows = sh.rows;
+      const maxC = rows.reduce((a, r) => Math.max(a, r ? r.length : 0), 0);
+      for (let c = 0; c < maxC; c++) {
+        let title = null, active = false;
+        for (let r = 0; r < rows.length; r++) {
+          const row = rows[r] || [];
+          const v = row[c];
+          const vs = v === null || v === undefined ? '' : String(v).trim();
+          if (vs === '№' || /^№\s*(п\/п)?$/i.test(vs)) {
+            const t = row[c + 1];
+            const ts = t === null || t === undefined ? '' : String(t).trim();
+            title = ts && ts !== '№' && !/^(наименование|nomi|name|товар|модель)$/i.test(ts) ? ts : null;
+            active = true; stats.blocks++;
+            continue;
+          }
+          if (!active) continue;
+          const name = row[c + 1];
+          if (name === null || name === undefined || typeof name !== 'string' || !name.trim()) continue;
+          const n = name.trim().replace(/\s+/g, ' ');
+          const pr = num(row[c + 2]);
+          if (!(pr > 0)) { stats.skippedNoPrice++; continue; }
+          const cat = classify(title, n);
+          if (!cat) continue;
+          items.push({ c: cat, b: branch, n, p: Math.round(pr * 100) / 100 });
+        }
+      }
+    }
+    // takrorlarni olib tashlash
+    const seen = new Set();
+    const out = items.filter(x => { const k = x.c + '|' + x.n.toLowerCase() + '|' + x.p; if (seen.has(k)) return false; seen.add(k); return true; });
+    return { items: out, stats };
+  }
+
+  function withIds(items) {
+    items.forEach((x, i) => { if (!x.id) x.id = x.b + ':' + x.c + ':' + i; });
+    return items;
+  }
+
+  return { ramQty, checks, balance, build, swapOptions, applySwap, total, price, info, spec, parseSheets, classify, classifyName, withIds, CAT_NAMES, ORDER, PURPOSES, BIG, psuNeed, psuOk, mbOk, coolerNeed, ramOptions, cheapest };
+})();
+if (typeof module !== 'undefined') module.exports = ENGINE;
+
+</script>
+<script>
+/* XTECH — tayyor xarakteristikani (matn yoki rasm) praysdan topish */
+const SPEC = (() => {
+  const E = ENGINE, info = E.info;
+
+  const LABELS = [
+    ['cpu', /процессор|проц([^а-я]|$)|protsessor|\bcpu\b|processor/],
+    ['mb', /материн|мат\.?\s?плата|мать|ona\s?plata|motherboard|\bmb\b|\bmobo\b|плата/],
+    ['ram', /озу|оператив|\bram\b|памят|xotira(?!\s?qurilma)|operativ/],
+    ['gpu', /видео|видюх|\bgpu\b|video\s?karta|grafik|graphics|\bvga\b/],
+    ['ssd', /\bssd\b|nvme|накопит|\bdisk\b|диск|ssd|\bm\.2\b|xotira qurilma/],
+    ['hdd', /\bhdd\b|жестк|винчестер/],
+    ['psu', /блок\s?пит|(^|[^а-я])бп([^а-я]|$)|\bpsu\b|power|pitaniya|quvvat/],
+    ['case', /корпус|\bcase\b|keys|korpus/],
+    ['cooler', /кулер|cooler|kuler|охлажд|sovut|водян|vodyanka/],
+    ['monitor', /монитор|monitor|ekran/],
+    ['kbm', /клавиат|klaviatura|мыш|sichqoncha|mouse|keyboard/]
+  ];
+  const labelCat = s => { const t = s.toLowerCase(); for (const [c, re] of LABELS) if (re.test(t)) return c; return null; };
+
+  /* ---- Matnni bo'laklash ---- */
+  function splitSpec(text) {
+    let lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (lines.length === 1 && (lines[0].match(/,/g) || []).length >= 2) lines = lines[0].split(/\s*,\s*/);
+    const segs = [];
+    for (let line of lines) {
+      line = line.replace(/^[\s\-–—•*·▪▫◾◽➤►✓✔✅🔹🔸🔻⚡💻🖥️]+/u, '').replace(/^\d{1,2}[.)]\s+/, '').trim();
+      if (!line) continue;
+      const slashes = (line.match(/\//g) || []).length;
+      let parts = [line];
+      if (/\s[|;+]\s|\s\+\s|[|;]/.test(line)) parts = line.split(/\s*[|;]\s*|\s\+\s/);
+      else if (slashes >= 2 && !/mb\/s|гб\/с|мб\/с/i.test(line)) parts = line.split(/\s*\/\s*/);
+      for (const p of parts) if (p.trim()) segs.push(p.trim());
+    }
+    return segs;
+  }
+
+  function guessCat(q) {
+    const s = q.toLowerCase();
+    let c = E.classifyName(s);
+    if (c) return c;
+    if (/\b(10[5-8]0|16[56]0|20[6-8]0|30[5-9]0|40[5-9]0|50[5-9]0)\s?(ti|super|s)?\b/.test(s) && !/ddr|ssd|nvme/.test(s)) return 'gpu';
+    if (/\bhdd\b|жестк/.test(s)) return 'hdd';
+    if (/\b\d{3,4}\s?(w|вт|watt)\b/.test(s)) return 'psu';
+    const gb = s.match(/\b(\d{1,4})\s?(gb|гб|tb|тб)\b/);
+    if (gb) {
+      if (/ssd|nvme|m\.2|sata|накоп|disk|диск/.test(s)) return 'ssd';
+      if (/ddr|ram|озу|памят|xotira/.test(s)) return 'ram';
+      const v = +gb[1] * (/t/.test(gb[2]) ? 1000 : 1);
+      return v <= 64 ? 'ram' : 'ssd';
+    }
+    if (/\bssd\b|nvme/.test(s)) return 'ssd';
+    return null;
+  }
+
+  /* Matndan qismlar ro'yxati: [{c, q, qty, raw}] */
+  function parseText(text) {
+    const out = [];
+    for (const seg of splitSpec(text)) {
+      let c = null, q = seg;
+      const m = seg.match(/^([^\d:]{2,28}?)\s*(?::|\s[-–—]\s|[-–—]\s)\s*(.+)$/);
+      if (m && labelCat(m[1])) { c = labelCat(m[1]); q = m[2].trim(); }
+      if (!c) {
+        const m2 = seg.match(/^([a-zа-яё'ʻ‘’.\s]{2,25}?)\s+(?=\S*\d)(.+)$/i);
+        if (m2 && labelCat(m2[1])) { c = labelCat(m2[1]); q = m2[2].trim(); }
+      }
+      if (!c) c = guessCat(q);
+      if (!c) {
+        // "Protsessor i5 12400" kabi yorliq va qiymat bir qatorda
+        const lc = labelCat(seg);
+        if (lc && /\d/.test(seg)) { c = lc; q = seg; }
+      }
+      if (!c) { if (/\d/.test(seg) && seg.length < 80 && !/(цена|narx|price|сум|so'm|\$|итого|jami)/i.test(seg)) out.push({ c: 'other', q: seg, qty: 1, raw: seg }); continue; }
+      let qty = 1;
+      const qm = q.match(/^(\d)\s*(?:x|х|×|\*|шт|ta|dona)\s+(?=\D)/i);
+      if (qm) { qty = +qm[1]; q = q.slice(qm[0].length); }
+      out.push({ c, q: q.trim(), qty, raw: seg });
+    }
+    return out;
+  }
+
+  /* ---- Moslik ballari ---- */
+  const STOP = new Set(['intel', 'core', 'amd', 'processor', 'процессор', 'oem', 'box', 'tray', 'ghz', 'cores', 'threads', 'cooler', 'nvidia', 'geforce', 'радеон', 'видеокарта', 'graphics', 'card', 'the', 'and', 'с', 'и', 'для', 'gaming', 'игровой', 'pc', 'lga', 'socket', 'wifi', 'ram', 'озу', 'память', 'memory', 'ssd', 'disk', 'диск', 'mhz', 'mb', 'black', 'white', 'bk', 'wh', 'rgb', 'argb', 'led', 'fan', 'sm', 'см', 'x', 'х']);
+  function tokens(s) {
+    s = s.toLowerCase().replace(/ё/g, 'е').replace(/supper/g, 'super')
+      .replace(/(\d)\s*(gb|гб)\b/g, '$1gb').replace(/(\d)\s*(tb|тб)\b/g, '$1tb')
+      .replace(/(\d)\s*(w|вт)\b/g, '$1w').replace(/(\d)\s*(hz|гц)\b/g, '$1hz')
+      .replace(/(\d)\s*(mhz|мгц)\b/g, '$1')
+      .replace(/super/g, ' super ').replace(/\bti\b|(?<=\d)ti\b/g, ' ti ')
+      .replace(/([a-zа-я])(\d)/g, '$1 $2').replace(/(\d)([a-zа-я])/g, '$1 $2')
+      .replace(/(\d) (gb|tb|w|hz)\b/g, '$1$2')
+      .replace(/[^a-zа-я0-9.\s]/g, ' ');
+    return s.split(/\s+/).filter(t => t && !STOP.has(t) && t !== '.');
+  }
+  const SUFFIX = new Set(['f', 'k', 'kf', 't', 'ti', 'super', 'xt', 'x', 'd', 'g', 's', 'oc']);
+  function score(q, item) {
+    const qt = tokens(q), it = new Set(tokens(item.n));
+    if (!qt.length) return 0;
+    let tot = 0, got = 0;
+    for (const t of qt) {
+      const w = /\d/.test(t) ? (t.replace(/\D/g, '').length >= 3 ? 3 : 1.5) : (t.length <= 2 || SUFFIX.has(t) ? 1.2 : 1);
+      tot += w;
+      if (it.has(t)) got += w;
+    }
+    let s = got / tot;
+    // asosiy model raqami (masalan 14400, 3060, b760) mos kelishi shart
+    const main = qt.filter(t => /^\d{3,5}$/.test(t)).sort((a, b) => b.length - a.length)[0];
+    if (main && !it.has(main)) s = Math.min(s, 0.4);
+    // praysdagi nomda bor, so'rovda yo'q qo'shimchalar (F, Ti, Super...) — biroz jarima
+    const qs = new Set(qt);
+    if (item.c === 'cpu' || item.c === 'gpu') for (const t of it) if (SUFFIX.has(t) && !qs.has(t)) s -= 0.06;
+    return s;
+  }
+
+  function pick(scored, mode, prefer) {
+    scored.sort((a, b) => b.s - a.s || E.price(a.x, mode) - E.price(b.x, mode));
+    if (!scored.length) return null;
+    const top = scored[0].s;
+    let ties = scored.filter(r => r.s >= top - 0.03);
+    if (prefer) { const pf = ties.filter(r => prefer(r.x)); if (pf.length) ties = pf; }
+    ties.sort((a, b) => E.price(a.x, mode) - E.price(b.x, mode));
+    return { best: ties[0], ranked: scored };
+  }
+
+  /* RAM: hajm, DDR turi, planka soni bo'yicha */
+  function matchRam(q, qty, pool, mode, prefer) {
+    const s = q.toLowerCase();
+    const ddr = (s.match(/ddr\s?([2345])/) || [])[1];
+    let sticks = 0, per = null, total = null, m;
+    if ((m = s.match(/(\d)\s*[x×х\*]\s*(\d{1,2})\s*(gb|гб)?/))) { sticks = +m[1]; per = +m[2]; }
+    else if ((m = s.match(/(\d{1,2})\s*(gb|гб)\s*[x×х\*]\s*(\d)\b/))) { per = +m[1]; sticks = +m[3]; }
+    else if ((m = s.match(/(\d{1,3})\s*(gb|гб)?/))) {
+      per = +m[1];
+      const c = s.match(/(\d)\s*(ta|dona|шт|pcs|planka|плашк)/);
+      sticks = c ? +c[1] : (qty > 1 ? qty : 0);
+    }
+    if (!per) return null;
+    total = per * (sticks || 1);
+    const opts = E.ramOptions(pool, 4);
+    const ok = (x, strictSticks) => {
+      const i = info(x);
+      if (ddr && +ddr !== i.ddr) return false;
+      if (i.gb !== total) return false;
+      if (strictSticks && sticks && i.sticks !== sticks) return false;
+      return true;
+    };
+    let cand = opts.filter(x => ok(x, true));
+    if (!cand.length) cand = opts.filter(x => ok(x, false));
+    const bt = tokens(q).filter(t => !/\d/.test(t) && t.length > 2 && t !== 'ddr' && !['ta', 'dona', 'planka'].includes(t));
+    const scored = cand.map(x => {
+      const i = info(x);
+      let sc = 0.75 + (sticks && i.sticks === sticks ? 0.1 : 0) + (ddr ? 0.05 : 0);
+      if (!ddr && i.ddr === 3) sc -= 0.06;            // aniqlanmagan bo'lsa, eski DDR3 dan qochamiz
+      if (!sticks && i.sticks > 2) sc -= 0.06;
+      if (bt.some(t => x.n.toLowerCase().includes(t))) sc += 0.1;
+      if (i.speed && s.includes(String(i.speed))) sc += 0.05;
+      return { x, s: Math.min(sc, 1) };
+    });
+    return pick(scored, mode, prefer);
+  }
+  /* SSD: hajmi (±10%), NVMe/SATA */
+  function matchSsd(q, pool, mode) {
+    const s = q.toLowerCase();
+    const tb = s.match(/(\d+(?:[.,]\d)?)\s*(tb|тб)/), gb = s.match(/(\d{3,4})\s*(gb|гб)?/);
+    const want = tb ? parseFloat(tb[1].replace(',', '.')) * 1000 : gb ? +gb[1] : null;
+    if (!want) return null;
+    const nv = /nvme|m\.2/.test(s) ? true : /sata|2\.5/.test(s) ? false : null;
+    const scored = pool.filter(x => x.c === 'ssd').map(x => {
+      const i = info(x);
+      if (Math.abs(i.gb - want) / want > 0.12) return null;
+      let sc = 0.75;
+      if (nv !== null) { if (i.nvme !== nv) sc -= 0.15; else sc += 0.05; }
+      const t = score(q, x); sc += t > 0.5 ? 0.15 : 0;
+      if (i.used) sc -= 0.05;
+      return { x, s: Math.min(sc, 1) };
+    }).filter(Boolean);
+    return pick(scored, mode);
+  }
+  /* Blok pitaniya: quvvat bo'yicha */
+  function matchPsu(q, pool, mode) {
+    const w = +((q.toLowerCase().match(/(\d{3,4})\s*(w|вт|watt)?/) || [])[1] || 0);
+    if (!w) return null;
+    const scored = pool.filter(x => x.c === 'psu' && info(x).w >= w).map(x => {
+      const i = info(x);
+      let sc = i.w === w ? 0.8 : 0.62;
+      if (/gold/i.test(q) && i.q >= 3) sc += 0.05;
+      if (/80/.test(q) && i.q >= 2) sc += 0.03;
+      const t = score(q, x); if (t > 0.6) sc += 0.15;
+      return { x, s: Math.min(sc, 1) };
+    });
+    return pick(scored, mode);
+  }
+
+  function matchOne(c, q, qty, pool, mode, ctx) {
+    ctx = ctx || {};
+    let prefer = null;
+    if (c === 'mb') prefer = x => (!ctx.socket || info(x).socket === ctx.socket) && (!ctx.ddr || info(x).ddr === ctx.ddr);
+    if (c === 'ram') prefer = x => !ctx.ddr || info(x).ddr === ctx.ddr;
+    let r = null;
+    if (c === 'ram') r = matchRam(q, qty, pool, mode, prefer);
+    else if (c === 'ssd') r = matchSsd(q, pool, mode);
+    else if (c === 'psu') r = matchPsu(q, pool, mode);
+    if (r && !r.best) r = null;
+    if (!r) r = pick(pool.filter(x => x.c === c).map(x => ({ x, s: score(q, x) })), mode, prefer);
+    if (!r || !r.best) return { conf: 'none' };
+    const s = r.best.s;
+    return { item: s >= 0.5 ? r.best.x : null, conf: s >= 0.8 ? 'exact' : s >= 0.5 ? 'approx' : 'none', s };
+  }
+
+  /* Ro'yxatni praysdan topish */
+  function matchList(allItems, list, opts) {
+    const { mode = 'retail', branch = 'all' } = opts || {};
+    const pool = allItems.filter(x => x.p > 0 && (branch === 'all' || x.b === branch));
+    const parts = {}, src = {}, missing = [];
+    const ctx = {};
+    const pri = r => { const c = String(r.c || '').toLowerCase(); return c === 'cpu' ? 0 : c === 'ram' && /ddr\s?\d/i.test(r.q || '') ? 1 : c === 'mb' ? 2 : 3; };
+    const ordered = list.map((r, i) => ({ r, i })).sort((a, b) => pri(a.r) - pri(b.r) || a.i - b.i).map(o => o.r);
+    for (const row of ordered) {
+      const c = String(row.c || 'other').toLowerCase();
+      const q = String(row.q || '').trim();
+      const qty = Math.max(1, Math.min(8, parseInt(row.qty, 10) || 1));
+      if (!q) continue;
+      let cc = c;
+      if (!E.CAT_NAMES[cc] && cc !== 'hdd') {
+        // toifa noma'lum: har bir toifada eng yaxshi mosini qidirish
+        let bestC = null, bestS = 0;
+        for (const k of E.ORDER) for (const x of pool) if (x.c === k) { const sc = score(q, x); if (sc > bestS) { bestS = sc; bestC = k; } }
+        if (bestS >= 0.8) cc = bestC;
+      }
+      if (!E.CAT_NAMES[cc]) { missing.push({ c, q, qty }); continue; }
+      const m = matchOne(cc, q, qty, pool, mode, ctx);
+      if (!m.item) { missing.push({ c: cc, q, qty }); continue; }
+      if (cc === 'cpu' && !ctx.socket) ctx.socket = info(m.item).socket;
+      if (cc === 'mb' && !ctx.mbDone) { ctx.ddr = info(m.item).ddr; ctx.mbDone = true; }
+      if (cc === 'ram' && !ctx.ddr && /ddr\s?\d/i.test(q)) ctx.ddr = info(m.item).ddr;
+      let slot = cc, n = 2;
+      while (parts[slot]) slot = cc + (n++);
+      let item = m.item;
+      if (qty > 1 && cc !== 'ram' && !(item.qty > 1)) {
+        item = Object.assign(Object.create(Object.getPrototypeOf(item)), item, { qty, id: item.id + 'x' + qty });
+        Object.defineProperty(item, '_i', { value: info(m.item), enumerable: false, writable: true });
+      }
+      parts[slot] = item;
+      src[slot] = { q, conf: m.conf };
+    }
+    return { parts, src, missing };
+  }
+
+  /* Kategoriya bo'yicha so'rovga eng yaqin variantlar */
+  function rank(allItems, c, q, opts) {
+    const { mode = 'retail', branch = 'all' } = opts || {};
+    const pool = allItems.filter(x => x.p > 0 && (branch === 'all' || x.b === branch));
+    const list = c === 'ram' ? E.ramOptions(pool) : pool.filter(x => x.c === c);
+    if (!q) return list.sort((a, b) => E.price(a, mode) - E.price(b, mode));
+    const scored = list.map(x => ({ x, s: score(q, x) }));
+    const best = Math.max(0, ...scored.map(r => r.s));
+    if ((c === 'cpu' || c === 'gpu') && best < 0.5) {
+      // praysda yo'q model: kuchi bo'yicha eng yaqinlarini yuqoriga chiqarish
+      const fake = { c, n: (c === 'gpu' && !/rtx|gtx|rx|gt\s/i.test(q) ? 'rtx ' : '') + q, p: 0 };
+      const target = info(fake).score;
+      if (target) return scored.sort((a, b) => Math.abs(info(a.x).score - target) - Math.abs(info(b.x).score - target) || E.price(a.x, mode) - E.price(b.x, mode)).map(r => r.x);
+    }
+    return scored.sort((a, b) => b.s - a.s || E.price(a.x, mode) - E.price(b.x, mode)).map(r => r.x);
+  }
+
+  /* Moslik tekshiruvi */
+  function compatNotes(parts) {
+    const n = [];
+    const cpu = parts.cpu, mb = parts.mb, ram = parts.ram, gpu = parts.gpu, psu = parts.psu, cooler = parts.cooler;
+    const sock = s => s ? (String(s).startsWith('AM') ? s : 'LGA' + s) : '?';
+    if (cpu && mb && info(cpu).socket && info(mb).socket && info(cpu).socket !== info(mb).socket)
+      n.push(`Mos emas: protsessor ${sock(info(cpu).socket)}, ona plata ${sock(info(mb).socket)}`);
+    if (mb && ram && info(mb).ddr && info(mb).ddr !== info(ram).ddr)
+      n.push(`Mos emas: ona plata DDR${info(mb).ddr}, xotira DDR${info(ram).ddr}`);
+    if (cpu && !gpu && !info(cpu).igpu) n.push("Protsessorda ichki grafika yo'q — videokarta kerak");
+    if (cpu && psu) { const need = E.psuNeed(cpu, gpu); if (info(psu).w < need.w - 50) n.push(`Blok pitaniya kuchsiz bo'lishi mumkin: ${info(psu).w}W, tavsiya ~${need.w}W`); }
+    if (cpu && mb && !E.mbOk(mb, cpu)) n.push('Bu kuchli protsessor uchun ona plata zaif');
+    if (cpu && cooler && info(cooler).tier < E.coolerNeed(cpu)) n.push('Kuler bu protsessor uchun kuchsiz');
+    return n;
+  }
+
+  const AI_PROMPT = `You read a computer build specification for a computer shop in Uzbekistan. The input may be in Uzbek, Russian or English, and may be a pasted message or a photo/screenshot (of a price tag, a chat, a listing, a sticker or a parts box).
+
+Extract every PC component you can see. Reply with ONLY this JSON:
+{"items":[{"c":"cpu","q":"Intel Core i5-14400F","qty":1}]}
+
+Rules:
+- "c" is one of: cpu, mb, ram, gpu, ssd, hdd, psu, case, cooler, monitor, kbm (keyboard/mouse set), other.
+- "q" is the model, written in a standard full form so it can be searched in a price list: "R5 5600" -> "AMD Ryzen 5 5600"; "1660s" -> "GTX 1660 Super"; "i5 12400f" -> "Intel Core i5-12400F"; "B760M" stays "B760M". Keep the brand if given.
+- RAM: write the type, total size and sticks, e.g. "DDR4 16GB (2x8GB) 3200". SSD: size and type, e.g. "NVMe 512GB". PSU: watts, e.g. "650W 80 Plus". Monitor: size and Hz.
+- "qty" is how many of that exact item (normally 1).
+- Skip prices, phone numbers, shop names, warranty text. Do not invent parts that are not shown.
+- If there are no components at all, reply {"items":[]}.`;
+
+  return { parseText, matchList, rank, compatNotes, score, tokens, AI_PROMPT };
+})();
+if (typeof module !== 'undefined') module.exports = SPEC;
+
+</script>
+<script>
+const SEED = [{"c":"mb","b":"M","n":"Gigabyte B650M D2HP","p":95},{"c":"mb","b":"M","n":"Gigabyte B650M Gaming WIFI","p":105},{"c":"mb","b":"M","n":"Gigabyte B850M FORCE","p":140},{"c":"mb","b":"M","n":"MSI A520M-A PRO","p":56},{"c":"mb","b":"M","n":"MSI B850M-P WIFI","p":155},{"c":"mb","b":"M","n":"OEM H61 M.2 nvme LGA 1155 DDR3","p":16},{"c":"mb","b":"M","n":"OEM H81 M.2 nvme LGA 1155 DDR3","p":25},{"c":"mb","b":"M","n":"OEM H610 LGA 1700 DDR4","p":47},{"c":"mb","b":"M","n":"Esonic H610 LGA 1700 DDR4","p":55},{"c":"mb","b":"M","n":"Gigabyte H610 M-K LGA 1700 DDR4","p":57},{"c":"mb","b":"M","n":"Gigabyte B760 M-K LGA 1700 DDR4","p":80},{"c":"mb","b":"M","n":"Gigabyte B760 M-E LGA 1700 DDR5","p":88},{"c":"mb","b":"M","n":"Gigabyte B760 M DS3H DDR4","p":115},{"c":"mb","b":"M","n":"Gigabyte Z790 D LGA 1700 DDR4","p":250},{"c":"mb","b":"M","n":"Gigabyte Z790 D LGA 1700 DDR5","p":189},{"c":"mb","b":"M","n":"MSI PRO H610 M-S LGA 1700 DDR4","p":57},{"c":"mb","b":"M","n":"MSI PRO B760 M-E LGA 1700 DDR4","p":78},{"c":"mb","b":"M","n":"MSI PRO B760 M-B LGA 1700 DDR5","p":89},{"c":"mb","b":"M","n":"MSI B760 GAMING PLUS WIFI LGA 1700 DDR4","p":175},{"c":"mb","b":"M","n":"MSI B760 GAMING WIFI LGA 1700 DDR5","p":128},{"c":"mb","b":"M","n":"MSI B760 GAMING PLUS WIFI LGA 1700 DDR5","p":150},{"c":"mb","b":"M","n":"Asus PRIME B760M-A LGA 1700 DDR5","p":115},{"c":"mb","b":"M","n":"Asus Z790-AYW WIFI LGA 1700 DDR5","p":255},{"c":"cpu","b":"M","n":"AMD Ryzen 5 5600","p":114},{"c":"cpu","b":"M","n":"AMD Ryzen 5 7500F 3.9 GHz 6 cores/12 threads AM5 65w","p":105},{"c":"cpu","b":"M","n":"AMD Ryzen 7 7800X3D 4,2 GHz 8 cores/16 threads AM5 162w","p":260},{"c":"cpu","b":"M","n":"Intel Pentium G630 2.70 GHz OEM LGA 1155 2 cores/2 threads","p":2},{"c":"cpu","b":"M","n":"Intel Core i3 2100 3.4 GHz OEM LGA 1155 4 cores/4 threads","p":4},{"c":"cpu","b":"M","n":"Intel Core i5 2400 3.4 GHz OEM LGA 1155 4 cores/4 threads","p":12},{"c":"cpu","b":"M","n":"Intel Core i7 2600 3.8 GHz OEM LGA 1155 4 cores/8 threads","p":33},{"c":"cpu","b":"M","n":"Intel Core i5 3470 3.4 GHz OEM LGA 1155 4 cores/4 threads","p":18},{"c":"cpu","b":"M","n":"Intel Core i7 3770 3.9 GHz OEM LGA 1155 4 cores/8 threads","p":39},{"c":"cpu","b":"M","n":"Intel Core i5 4460 3.4 GHz OEM LGA 1155 4 cores/4 threads","p":20},{"c":"cpu","b":"M","n":"Intel Core i7 4790 3.9 GHz OEM LGA 1155 4 cores/8 threads","p":45},{"c":"cpu","b":"M","n":"Intel-Pentium G6400, 4.0 GHz, 4MB, oem, LGA1200 2 cores/4 threads 58w","p":36},{"c":"cpu","b":"M","n":"Intel-Pentium G7400, 3.7 GHz, 6MB, oem, LGA1700 2 cores/2 threads 46w","p":89},{"c":"cpu","b":"M","n":"Intel-Core i3 - 10100f, 3.6 GHz, 6MB, oem, LGA1200 4 cores/8 threads 65w","p":57},{"c":"cpu","b":"M","n":"Intel-Core i3 - 10100t, 3.6 GHz, 6MB, oem, LGA1200 4 cores/8 threads 65w","p":73},{"c":"cpu","b":"M","n":"Intel-Core i5 - 10500t, 2.9 GHz, 12MB, oem, LGA1200 6 cores/12 threads 65w","p":99},{"c":"cpu","b":"M","n":"Intel-Core i7 - 11700T, 1,4 GHz, oem, LGA1200 8 cores/16 threads 35w","p":177},{"c":"cpu","b":"M","n":"Intel-Core i3 - 12100F, 3.3 GHz, 12MB, oem, LGA1700 4 cores/8 threads 89w","p":84},{"c":"cpu","b":"M","n":"Intel-Core i3 - 12300, 3.3 GHz, 12MB, oem, LGA1700 4 cores/8 threads 89w","p":106},{"c":"cpu","b":"M","n":"Intel-Core i5 - 12400F, 2.7 GHz, 18MB, oem, LGA1700 6 cores/12 threads 117w","p":117},{"c":"cpu","b":"M","n":"Intel-Core i5 - 12600t , 2.7 GHz, 18MB, oem, LGA1700 6 cores/12 threads 117w","p":140},{"c":"cpu","b":"M","n":"Intel-Core i7 - 12700, 3.2 GHz, 25MB, oem, LGA1700 12 cores/20 threads 180w","p":255},{"c":"cpu","b":"M","n":"Intel-Core i7 - 12700KF, 3.2 GHz, 25MB, oem, LGA1700 12 cores/20 threads 180w","p":280},{"c":"cpu","b":"M","n":"Intel-Core i5 - 13400F, 2.5 GHz, 20MB, oem, LGA1700 10 cores/16 threads 148w","p":127},{"c":"cpu","b":"M","n":"Intel-Core i5 - 13500t , 2.5 GHz, 20MB, oem, LGA1700 10 cores/16 threads 148w","p":162},{"c":"cpu","b":"M","n":"Intel-Core i5 - 14100, 3.5 GHz, 12MB, oem, LGA1700 4 cores/8 threads 148w","p":103},{"c":"cpu","b":"M","n":"Intel-Core i5 - 14400F, 2.5 GHz, 20MB, oem, LGA1700 10 cores/16 threads 148w","p":127},{"c":"cpu","b":"M","n":"Intel-Core i5 - 14400, 2.5 GHz, 20MB, oem, LGA1700 10 cores/16 threads 148w","p":147},{"c":"cpu","b":"M","n":"Intel-Core i5 - 14600KF, 3.5 GHz, 24MB, oem, LGA1700 14 cores/20 threads 181w","p":240},{"c":"cpu","b":"M","n":"Intel-Core i7 - 14700, 3.4 GHz, 33MB, oem, LGA1700 20 cores/28 threads 219w","p":300},{"c":"cpu","b":"M","n":"Intel-Core i9 - 14900KF, 3.4 GHz, 33MB, oem, LGA1700 24 cores/32 threads 253w","p":430},{"c":"cpu","b":"M","n":"Intel-Core i9 - 14900K, 3.4 GHz, 33MB, oem, LGA1700 24 cores/32 threads 253w","p":438},{"c":"gpu","b":"M","n":"OEM RX 580-8GB 2x cooler","p":110},{"c":"gpu","b":"M","n":"Axle 2060 super 8GB","p":255},{"c":"gpu","b":"M","n":"Arktek 1650 4GB 2x cooler","p":145},{"c":"gpu","b":"M","n":"PELADIN GTX 1050Ti-4GB 2x cooler","p":109},{"c":"gpu","b":"M","n":"PELADIN 1660 Super 6GB 2x cooler","p":190},{"c":"gpu","b":"M","n":"PELADIN 2060 Super 8GB 2x cooler","p":250},{"c":"gpu","b":"M","n":"PELADIN 3050 6GB 2x cooler","p":235},{"c":"gpu","b":"M","n":"Palit 5060 Ti 8GB DUAL 2x cooler","p":560},{"c":"gpu","b":"M","n":"Zotac 5060 8GB OC 2x cooler","p":505},{"c":"gpu","b":"M","n":"Zotac 5060 8GB TWIN EDGE WHITE 2x cooler","p":580},{"c":"gpu","b":"M","n":"Zotac 5060 Ti 8GB TWIN EDGE 2x cooler","p":560},{"c":"gpu","b":"M","n":"Asus 5060 8GB DUAL 2x cooler","p":505},{"c":"gpu","b":"M","n":"Asus 5060 Ti 8GB DUAL 2x cooler","p":565},{"c":"gpu","b":"M","n":"MSI 5060 8GB VENTUS 2X","p":505},{"c":"gpu","b":"M","n":"MSI 5060 Ti 8GB SHADOW 2X","p":560},{"c":"gpu","b":"M","n":"PNY 5060Ti 8Gb OC 3x cooler RGB","p":580},{"c":"ram","b":"M","n":"Kingston DDR3 8Gb 1600","p":15},{"c":"ram","b":"M","n":"Kingston DDR4 8Gb 3200","p":48},{"c":"ram","b":"M","n":"Kingston DDR4 16Gb 3200","p":95},{"c":"ram","b":"M","n":"Lexar DDR4 8Gb 3200","p":58},{"c":"ram","b":"M","n":"Patriot Viper DDR4 8Gb 3200 RGB LED","p":80},{"c":"ram","b":"M","n":"Teamgroup DDR4 16Gb (2*8) 3600 White","p":185},{"c":"ram","b":"M","n":"Kingston Fury DDR4 16Gb (2*8) 3200 RGB LED","p":190},{"c":"ram","b":"M","n":"Cowence DDR5 16Gb 5600","p":225},{"c":"ram","b":"M","n":"TXRUI DDR5 16Gb 5600","p":225},{"c":"ram","b":"M","n":"Puskill DDR5 32Gb (2*16) 6000 RGB LED White","p":500},{"c":"ram","b":"M","n":"Hiksemi DDR5 16/4800","p":215},{"c":"ssd","b":"M","n":"SSD SATA MICROFROM 128Gb","p":20},{"c":"ssd","b":"M","n":"SSD SATA MICROFROM 256Gb","p":30},{"c":"ssd","b":"M","n":"SSD SATA MICROFROM 512Gb","p":55},{"c":"ssd","b":"M","n":"SSD SATA MICROFROM 1Tb","p":107},{"c":"ssd","b":"M","n":"SSD NVME MICROFROM 1Tb","p":120},{"c":"ssd","b":"M","n":"SSD SATA GMOG 120Gb","p":20},{"c":"ssd","b":"M","n":"SSD SATA GMOG 480Gb","p":48},{"c":"ssd","b":"M","n":"SSD NVME Fanxiang S500 Pro 256Gb","p":40},{"c":"ssd","b":"M","n":"SSD NVME Pull Out 256Gb","p":37},{"c":"ssd","b":"M","n":"SSD NVME Hiksemi 512Gb","p":65},{"c":"ssd","b":"M","n":"SSD SATA Lexar NS100 256Gb","p":42},{"c":"ssd","b":"M","n":"SSD SATA Lexar NS100 512Gb","p":58},{"c":"ssd","b":"M","n":"SSD SATA Lexar NS100 1Tb","p":110},{"c":"ssd","b":"M","n":"SSD SATA Lexar NQ100 512Gb","p":58},{"c":"ssd","b":"M","n":"SSD SATA Lexar NQ100 2Tb","p":210},{"c":"ssd","b":"M","n":"NVME Lexar NM610 1TB 3300 MB/s","p":130},{"c":"ssd","b":"M","n":"NVME Lexar NM610 2TB 3300 MB/s","p":210},{"c":"ssd","b":"M","n":"NVME Lexar NM620 256GB 3300 MB/s","p":53},{"c":"ssd","b":"M","n":"NVME Lexar NM620 512GB 3500 MB/s","p":78},{"c":"ssd","b":"M","n":"NVME Lexar NQ780 512GB 5000 MB/s","p":90},{"c":"ssd","b":"M","n":"NVME Lexar NQ780 1TB 6500 MB/s","p":145},{"c":"ssd","b":"M","n":"NVME Kingston NV3 1Tb 6000 MB/s","p":145},{"c":"ssd","b":"M","n":"NVME Samsung 990 EVO Plus 1TB 7150 MB/s","p":189},{"c":"ssd","b":"M","n":"NVME Samsung 990 Pro 1TB 7450 MB/s","p":235},{"c":"monitor","b":"M","n":"Xtech 24'' IPS 75Hz Flat black","p":60},{"c":"monitor","b":"M","n":"Xtech 24'' IPS 120Hz Flat black","p":63},{"c":"monitor","b":"M","n":"Xtech 24'' IPS 120Hz Flat white","p":63},{"c":"monitor","b":"M","n":"Xtech 25'' VA 144Hz (Curved) Gaming black| white","p":75},{"c":"monitor","b":"M","n":"Xtech 27'' IPS 120Hz Flat black","p":84},{"c":"monitor","b":"M","n":"Xtech 27'' IPS 120Hz Flat white","p":84},{"c":"monitor","b":"M","n":"Xtech 27'' IPS 280Hz Gaming (Flat) black","p":125},{"c":"monitor","b":"M","n":"Xtech 29'' IPS 100Hz 2K (Flat)","p":125},{"c":"monitor","b":"M","n":"HP M27SW IPS 100Hz White (Flat)","p":195},{"c":"monitor","b":"M","n":"HP 527 DA IPS 100Hz Black (Flat)","p":185},{"c":"monitor","b":"M","n":"HP 532SF IPS 100Hz Black (Flat)","p":260},{"c":"monitor","b":"M","n":"MSI MAG 274QF X24 2K 240Hz black (Flat)","p":175},{"c":"monitor","b":"M","n":"MSI MAG 276QE WQHD 2K 275Hz black (Flat)","p":185},{"c":"monitor","b":"M","n":"MSI MAG 274QPF X32 IPS 2K 320Hz black (Flat)","p":218},{"c":"monitor","b":"M","n":"Gigabyte GS25F2 IPS 200Hz Black (Flat)","p":105},{"c":"monitor","b":"M","n":"AOC 27 300HZ VA FHD Curved","p":175},{"c":"monitor","b":"M","n":"Aiwa 27\" Flat IPS 180Hz MD2708-A","p":105},{"c":"monitor","b":"M","n":"Aiwa 27\" Flat IPS 240Hz","p":125},{"c":"monitor","b":"M","n":"Aiwa 27\" Curved VA 280Hz","p":139},{"c":"case","b":"M","n":"Xtech case 500W MINI","p":14},{"c":"case","b":"M","n":"Xtech case Mini M17 RGB","p":11},{"c":"case","b":"M","n":"Xtech case Mini M5 RGB (Cpu fan 2x12sm)","p":15},{"c":"case","b":"M","n":"Xtech case R-25 WHITE RGB (Cpu fan 4x12sm)","p":26},{"c":"case","b":"M","n":"Xtech case X-09 RGB (Cpu fan 7x12sm) Black","p":47},{"c":"case","b":"M","n":"Xtech case X-09 RGB (Cpu fan 7x12sm) White","p":49},{"c":"case","b":"M","n":"Xtech case Transformer X-007 RGB (Cpu fan 5x12sm)","p":79},{"c":"case","b":"M","n":"INGIRO case RGB (Cpu fan 4x12sm) Black-White","p":70},{"c":"case","b":"M","n":"Gamemax SIEGE (Cpu fan 4x12sm) Black-White","p":65},{"c":"case","b":"M","n":"Gamemax CLAW 460 (Cpu fan 4x12sm) Black-White","p":80},{"c":"case","b":"M","n":"1STPLAYER WD8 (Cpu fan 3x12sm) Black-White","p":75},{"c":"case","b":"M","n":"1STPLAYER MC8 LCD (Cpu fan 3x12sm) Black-White","p":85},{"c":"case","b":"M","n":"DarkFlash DK360 Black","p":65},{"c":"case","b":"M","n":"DarkFlash DF2100 Black","p":70},{"c":"case","b":"M","n":"DarkFlash DK43 Black","p":77},{"c":"case","b":"M","n":"MONTECH (Cpu fan 4x12sm) Black","p":70},{"c":"case","b":"M","n":"Deepcool G330 (Cpu fan 3x12sm) Black-White","p":58},{"c":"case","b":"M","n":"AZZA Nature (Cpu fan 4x12sm) White","p":75},{"c":"case","b":"M","n":"Thermaltake S200 TG RGB (Cpu fan 3x12sm) Black-White","p":67},{"c":"case","b":"M","n":"Thermaltake S-WH RGB (Cpu fan 4x12sm)","p":78},{"c":"psu","b":"M","n":"X-Power 500W","p":22},{"c":"psu","b":"M","n":"X-Power 550W 80 plus","p":25},{"c":"psu","b":"M","n":"X-Power 650W 80 plus","p":30},{"c":"psu","b":"M","n":"X-Power 750W 80 plus","p":36},{"c":"psu","b":"M","n":"X-Power 850W 80 plus","p":45},{"c":"psu","b":"M","n":"Deep Cool PF 500W 80 plus","p":30},{"c":"psu","b":"M","n":"Deep Cool DQ1000G Gold WHITE","p":100},{"c":"psu","b":"M","n":"CoolerMaster NEX 700W 80 Plus","p":50},{"c":"psu","b":"M","n":"GAMEMAX 1050w 80 Plus Gold","p":105},{"c":"psu","b":"M","n":"Thermalright TR-KG850W Gold BLACK","p":80},{"c":"psu","b":"M","n":"Thermalright TR-KG850W Gold WHITE","p":85},{"c":"psu","b":"M","n":"Thermalright TR-SG1000W Gold BLACK","p":105},{"c":"psu","b":"M","n":"Thermaltake TR2 S 500W 80PLUS BLACK","p":25},{"c":"psu","b":"M","n":"Thermaltake TR2 S 600W 80PLUS BLACK","p":38},{"c":"psu","b":"M","n":"Thermaltake TR2 S 750W 80PLUS BLACK","p":48},{"c":"psu","b":"M","n":"Thermaltake TR2 S 750W 80PLUS WHITE","p":53},{"c":"psu","b":"M","n":"Thermaltake TOUGHPOWER GT 750w GOLD 80 PLUS BLACK","p":70},{"c":"psu","b":"M","n":"Thermaltake TOUGHPOWER GT 750w GOLD 80 PLUS WHITE","p":75},{"c":"psu","b":"M","n":"Zalman ZM1200 TeraMax 80 plus Gold","p":175},{"c":"psu","b":"M","n":"Cougar GEC SNOW 750w GOLD 80 PLUS WHITE","p":56},{"c":"psu","b":"M","n":"Cougar GEX SNOW 750w GOLD 80 PLUS WHITE","p":60},{"c":"psu","b":"M","n":"Huntkey GX650W 80 plus Gold WHITE","p":65},{"c":"cooler","b":"M","n":"Deep Cool AG400 WH ARGB White","p":22},{"c":"cooler","b":"M","n":"Deep Cool AG620 BK","p":45},{"c":"cooler","b":"M","n":"Cpu Cooler V-20 BK","p":6},{"c":"cooler","b":"M","n":"Cpu Cooler S50 BK-WH","p":9},{"c":"cooler","b":"M","n":"Cpu Cooler J-10 BK-WH","p":15},{"c":"cooler","b":"M","n":"Cpu Cooler G-40 WH","p":15},{"c":"cooler","b":"M","n":"Gammax Cooler GAMMA 90 DIGITAL BK-WH","p":23},{"c":"cooler","b":"M","n":"Gammax Cooler SIGMA 550 INFINITY BK-WH","p":25},{"c":"cooler","b":"M","n":"Gammax Cooler SIGMA 520 DIGITAL BK-WH","p":30},{"c":"cooler","b":"M","n":"Thermaltake A600 PRO BLACK","p":28},{"c":"cooler","b":"M","n":"Thermalright ASSASIN X 120 R DIGITAL BLACK","p":27},{"c":"cooler","b":"M","n":"Thermalright ARGB 360 BK","p":55},{"c":"cooler","b":"M","n":"Thermalright SHADOV 360 BK","p":78},{"c":"cooler","b":"M","n":"Thermalright PEERLESS VISION 360 BK/WH","p":90},{"c":"cooler","b":"M","n":"Thermalright GRAND VISION 360 BK/WH","p":135},{"c":"cooler","b":"M","n":"Thermalright TROFEO VISION 360 BK/WH","p":125},{"c":"cooler","b":"M","n":"Thermalright HYPER VISION 360 BK/WH","p":135},{"c":"cooler","b":"M","n":"Thermalright WONDER VISION 360 BK/WH","p":200},{"c":"cooler","b":"M","n":"ARCTIC Liqued Freezer 3Pro 360 BK/WH","p":125},{"c":"cooler","b":"M","n":"AZZA 360 DP-01 BK-WH","p":85},{"c":"cooler","b":"M","n":"AZZA 360 AK-03 BK-WH","p":65},{"c":"cooler","b":"M","n":"AZZA 360 R Series BK-WH","p":100},{"c":"cooler","b":"M","n":"ID-COOLING FX360 BK-WH","p":85},{"c":"cooler","b":"M","n":"MSI MAG CORELIQUED A13 240 BK","p":60},{"c":"kbm","b":"M","n":"A4TECH KX2810 X7 Gaming (Клавиатура и мышь) проводной Black","p":24},{"c":"kbm","b":"M","n":"A4TECH KR-8520D (Клавиатура и мышь) проводной Black","p":11},{"c":"kbm","b":"M","n":"A4TECH FG1010 (Клавиатура и мышь) безпроводной Black","p":20},{"c":"kbm","b":"M","n":"A4TECH FB2535 (Клавиатура и мышь) безпроводной Black","p":29},{"c":"kbm","b":"M","n":"Rapoo X1800PRO 2.4G (Клавиатура и мышь) безпроводной Black","p":18},{"c":"kbm","b":"M","n":"Rapoo NX2000 (Клавиатура и мышь) проводной Black","p":15},{"c":"kbm","b":"M","n":"Rapoo 8210M Bluetooth-2.4G (Клавиатура и мышь) безпроводной White","p":25},{"c":"kbm","b":"M","n":"Rapoo 9320M Bluetooth-2.4G (Клавиатура и мышь) безпроводной White","p":27},{"c":"kbm","b":"M","n":"Rapoo 9350S Bluetooth-2.4G (Клавиатура и мышь) безпроводной White","p":35},{"c":"kbm","b":"M","n":"Rapoo 9010M Bluetooth-2.4G (Клавиатура и мышь) безпроводной White/Black","p":25},{"c":"kbm","b":"M","n":"Rapoo 9500M Bluetooth-2.4G (Клавиатура и мышь) безпроводной","p":42},{"c":"kbm","b":"M","n":"Rapoo 9900M Bluetooth-2.4G (Клавиатура и мышь) безпроводной","p":47},{"c":"kbm","b":"M","n":"Aula T-650 Combo (Клавитура/мышка/наушник/коврик)","p":25},{"c":"kbm","b":"M","n":"HP Pavilion (Клавиатура и мышь) безпроводной Black-White","p":40},{"c":"mb","b":"A","n":"OEM H61 M.2 nvme LGA 1200 DDR3","p":16},{"c":"mb","b":"A","n":"OEM H81 M.2 nvme","p":25},{"c":"mb","b":"A","n":"OEM H511 M.2 nvme","p":47},{"c":"mb","b":"A","n":"OEM H610 M.2 nvme","p":47},{"c":"mb","b":"A","n":"Esonic H610 LGA 1700 DDR4","p":47},{"c":"mb","b":"A","n":"Gigabyte H610 M K LGA 1700 DDR4","p":57},{"c":"mb","b":"A","n":"Gigabyte B650M D2HP AMD5 DDR5","p":95},{"c":"mb","b":"A","n":"Gigabyte B650 M Gaming WiFi AMD5 DDR5","p":105},{"c":"mb","b":"A","n":"Gigabyte B850M Force AMD5 DDR5","p":140},{"c":"mb","b":"A","n":"Gigabyte B760 M K LGA 1700 DDR4","p":80},{"c":"mb","b":"A","n":"Gigabyte B760 M E LGA 1700 DDR5","p":88},{"c":"mb","b":"A","n":"Gigabyte B760 M-DS3H LGA 1700 DDR4","p":130},{"c":"mb","b":"A","n":"Gigabyte Z790 D LGA 1700 DDR5","p":189},{"c":"mb","b":"A","n":"Gigabyte Z790 D LGA 1700 DDR4","p":185},{"c":"mb","b":"A","n":"MSI A520M-A Pro AMD4 DDR4","p":56},{"c":"mb","b":"A","n":"MSI PRO H610 M-S LGA 1700 DDR4","p":57},{"c":"mb","b":"A","n":"MSI PRO B760 M-E LGA 1700 DDR4","p":78},{"c":"mb","b":"A","n":"MSI PRO B760 M-B LGA 1700 DDR4","p":89},{"c":"mb","b":"A","n":"MSI B760 M Gaming WiFi LGA 1700 DDR5","p":128},{"c":"mb","b":"A","n":"MSI PRO Z790-P WiFi LGA 1700 DDR5","p":205},{"c":"mb","b":"A","n":"MSI PRO B650-S WIFI DDR5","p":140},{"c":"cpu","b":"A","n":"Intel Pentium G6400T","p":35},{"c":"cpu","b":"A","n":"Intel Core i3 2100","p":4},{"c":"cpu","b":"A","n":"Intel Core i3 10100F","p":52},{"c":"cpu","b":"A","n":"Intel Core i3 10100T","p":67},{"c":"cpu","b":"A","n":"Intel Core i3 12100F","p":80},{"c":"cpu","b":"A","n":"Intel Core i3 13100","p":103},{"c":"cpu","b":"A","n":"Intel Core i3 14100","p":103},{"c":"cpu","b":"A","n":"Intel Core i5 2400","p":11},{"c":"cpu","b":"A","n":"Intel Core i5 3470","p":12},{"c":"cpu","b":"A","n":"Intel Core i5 4460","p":17},{"c":"cpu","b":"A","n":"Intel Core i5 10400","p":102},{"c":"cpu","b":"A","n":"Intel Core i5 10500T","p":95},{"c":"cpu","b":"A","n":"Intel Core i5 12400","p":138},{"c":"cpu","b":"A","n":"Intel Core i5 12500T","p":138},{"c":"cpu","b":"A","n":"Intel Core i5 12600T","p":138},{"c":"cpu","b":"A","n":"Intel Core i5 12400F","p":112},{"c":"cpu","b":"A","n":"Intel Core i5 13400T","p":140},{"c":"cpu","b":"A","n":"Intel Core i5 13500T","p":140},{"c":"cpu","b":"A","n":"Intel Core i5 13400F","p":120},{"c":"cpu","b":"A","n":"Intel Core i5 14400","p":147},{"c":"cpu","b":"A","n":"Intel Core i5 14400F","p":127},{"c":"cpu","b":"A","n":"Intel Core i7 2600","p":32},{"c":"cpu","b":"A","n":"Intel Core i7 3770","p":36},{"c":"cpu","b":"A","n":"Intel Core i7 4790","p":45},{"c":"cpu","b":"A","n":"Intel Core i7 11700T","p":170},{"c":"cpu","b":"A","n":"Intel Core i7 12700","p":245},{"c":"cpu","b":"A","n":"Intel Core i7 14700","p":295},{"c":"cpu","b":"A","n":"Intel Core i9 14900K","p":438},{"c":"cpu","b":"A","n":"Ryzen 5 7500F","p":103},{"c":"cpu","b":"A","n":"Ryzen 7 7800x3d","p":260},{"c":"cooler","b":"A","n":"CPU Cooler TX-910 (95*95*55mm) LGA 1150/1151/1155/1156","p":2.5},{"c":"cooler","b":"A","n":"Cpu Cooler A50 (95*95*57mm) LGA 1150/1156/1200/1700/1366","p":5},{"c":"cooler","b":"A","n":"Cpu Cooler RGB S20 black","p":6},{"c":"cooler","b":"A","n":"Cpu Cooler S50 RGB (120*73*153mm) LGA 1150/1155/1156/1200","p":9},{"c":"cooler","b":"A","n":"Cpu Cooler S50 white RGB (120*73*153mm) LGA 1150/1155/1156/1200","p":9},{"c":"cooler","b":"A","n":"Cpu Cooler S60 RGB (120*73*153mm) LGA 1150/1155/1156/1200","p":15},{"c":"cooler","b":"A","n":"Cpu Cooler S61 RGB (120*73*153mm) LGA 1150/1155/1156/1200","p":15},{"c":"cooler","b":"A","n":"Cpu Cooler J 10 black RGB (120*78*155mm) LGA 1150/1155/1155/1200/1700","p":15},{"c":"cooler","b":"A","n":"Cpu Cooler J 10 white RGB (120*78*155mm) LGA 1150/1155/1155/1200/1700","p":15},{"c":"cooler","b":"A","n":"Cpu Cooler RGB G40 white","p":15},{"c":"cooler","b":"A","n":"Deep Cool AG400 WH ARGB White (125*92*150mm) LGA 1700/1200/1151/1150/1155","p":20},{"c":"cooler","b":"A","n":"Leopard K400 pro unversal","p":20},{"c":"cooler","b":"A","n":"Vadinoy Kuller 240","p":39},{"c":"cooler","b":"A","n":"Vadinoy Kuller 360","p":55},{"c":"cooler","b":"A","n":"Thermelright 360 V3 AE","p":59},{"c":"gpu","b":"A","n":"Radeon RX 580-8GB","p":105},{"c":"gpu","b":"A","n":"Winnfox GT 210-1GB","p":16},{"c":"gpu","b":"A","n":"Winnfox GT 730-4GB","p":38},{"c":"gpu","b":"A","n":"Gigabyte RTX 5060Ti/8Gb eagle oc","p":550},{"c":"gpu","b":"A","n":"Peladn GTX 1660/6Gb supper","p":173},{"c":"gpu","b":"A","n":"Peladn GTX 1050Ti/4Gb","p":106},{"c":"gpu","b":"A","n":"Axle RX 550/4Gb","p":80},{"c":"gpu","b":"A","n":"Axle GTX 1660/6Gb supper","p":173},{"c":"gpu","b":"A","n":"Axle RTX 2060/8Gb supper","p":250},{"c":"gpu","b":"A","n":"Axle RTX 3060Ti/8Gb","p":355},{"c":"gpu","b":"A","n":"Arktek GTX 1660/6Gb supper","p":173},{"c":"gpu","b":"A","n":"Asus RTX 3060/12Gb pullout","p":350},{"c":"gpu","b":"A","n":"Galax RTX 3060Ti/8Gb pullout","p":325},{"c":"gpu","b":"A","n":"Asus RTX 5060/8Gb dual","p":505},{"c":"gpu","b":"A","n":"Galax GTX 1650/4Gb pullout","p":110},{"c":"gpu","b":"A","n":"MSI RTX 5060/8GB","p":500},{"c":"gpu","b":"A","n":"Asus RTX 5060ti/8GB","p":565},{"c":"gpu","b":"A","n":"MSI RTX 5060ti/8GB","p":555},{"c":"case","b":"A","n":"Xtech Mini case M1 + (500W blok)","p":14},{"c":"case","b":"A","n":"Xtech Mini case M2 + (500W blok)","p":14},{"c":"case","b":"A","n":"Xtech Mini case M3 + (500W blok)","p":14},{"c":"case","b":"A","n":"Xtech Mini case M5","p":15},{"c":"case","b":"A","n":"Xtech Mini case M17","p":11},{"c":"case","b":"A","n":"Xtech case R-25 WHITE RGB (Cpu fan 4x12sm)","p":26},{"c":"case","b":"A","n":"Xtech case H-10 RGB (Cpu fan 1x12sm 2x20sm)","p":35},{"c":"case","b":"A","n":"Xtech case TRANSFORMER X003 RGB (Cpu fan 4x12sm)","p":55},{"c":"case","b":"A","n":"Xtech case TRANSFORMER X004 RGB (Cpu fan 4x12sm)","p":59},{"c":"case","b":"A","n":"Xtech case TRANSFORMER X007 RGB (Cpu fan 6x12sm)","p":77},{"c":"case","b":"A","n":"Xtech case AQUARIUM X08 RGB (Cpu fan 3x12sm)","p":27},{"c":"case","b":"A","n":"Xtech case AQUARIUM X09 RGB (Cpu fan 6x12sm)","p":47},{"c":"case","b":"A","n":"Xtech case AQUARIUM X09 RGB white (Cpu fan 6x12sm)","p":49},{"c":"case","b":"A","n":"Xtech case AQUARIUM X10 RGB","p":28},{"c":"monitor","b":"A","n":"Xtech 24'' IPS 75Hz HDMI+VGA (Curved) black","p":60},{"c":"monitor","b":"A","n":"Xtech 24'' IPS 120Hz HDMI+VGA (Curved) black","p":63},{"c":"monitor","b":"A","n":"Xtech 24'' IPS 120Hz HDMI+VGA (Curved) white","p":63},{"c":"monitor","b":"A","n":"Xtech 25'' IPS 144Hz HDMI+DP (Curved) white","p":75},{"c":"monitor","b":"A","n":"Xtech 27'' IPS 120Hz HDMI+VGA (Curved) black","p":84},{"c":"monitor","b":"A","n":"Xtech 27'' IPS 120Hz HDMI+VGA (Curved) white","p":85},{"c":"monitor","b":"A","n":"Xtech 27'' IPS 144Hz HDMI+DP (Curved) black/white","p":88},{"c":"monitor","b":"A","n":"Xtech 27'' IPS 165Hz HDMI+DP RGB colors (Curved) black Model:SG-GM270HL","p":105},{"c":"monitor","b":"A","n":"Xtech 27'' IPS 280Hz HDMI+DP Lifting & Rotate Base (Flat) black RGB colors","p":125},{"c":"monitor","b":"A","n":"Xtech 29'' IPS 100Hz 2K HDMI+DP (Flat)","p":125},{"c":"monitor","b":"A","n":"HP 27\" Series 5 527 sw IPS 100Hz","p":187},{"c":"monitor","b":"A","n":"HP 27\" OMEN UHD 4K 144Hz","p":490},{"c":"monitor","b":"A","n":"HP 27\" 27DA IPS 100Hz","p":170},{"c":"monitor","b":"A","n":"HP 27\" 527SA FHD 100Hz","p":192},{"c":"monitor","b":"A","n":"MSI MAG 27\" 274QPF X32 WQHD Flat 320Hz","p":218},{"c":"monitor","b":"A","n":"aiwa 27\" Flat IPS 180Hz MD2725-V","p":105},{"c":"monitor","b":"A","n":"aiwa 27\" Flat IPS 180Hz MD2708-A","p":106},{"c":"monitor","b":"A","n":"aiwa 27\" Curved VA 180Hz MD270K-V","p":110},{"c":"monitor","b":"A","n":"aiwa 27\" Flat IPS 240Hz MD2725-P","p":125},{"c":"monitor","b":"A","n":"aiwa 27\" Curved VA 280Hz MD2729-B","p":139},{"c":"monitor","b":"A","n":"Lenovo 25\" Flat IPS FHD 320Hz","p":135},{"c":"monitor","b":"A","n":"AOC 27\" FHD CURVED 300Hz C27G4Z","p":175},{"c":"monitor","b":"A","n":"GIGABYTE 25\" FHD 200Hz GS25F2E","p":105},{"c":"psu","b":"A","n":"Xtech 500W","p":8},{"c":"psu","b":"A","n":"Xtech 550W + Power cable","p":11},{"c":"psu","b":"A","n":"X-Power 500W","p":22},{"c":"psu","b":"A","n":"X-Power 500W 80 plus","p":25},{"c":"psu","b":"A","n":"X-Power 650W 80 plus","p":30},{"c":"psu","b":"A","n":"X-Power 750W 80 plus","p":36},{"c":"psu","b":"A","n":"Leopard GPM 1000w Gold 80 plus","p":90},{"c":"kbm","b":"A","n":"Xtech HS-K003 (Клавиатура и мышь) беспроводной","p":6},{"c":"kbm","b":"A","n":"Metoo С20 COMBO Black (Клавиатура и мышь) беспроводной","p":8},{"c":"kbm","b":"A","n":"Metoo С20 COMBO White (Клавиатура и мышь) беспроводной","p":8},{"c":"kbm","b":"A","n":"A4TECH X7 KX2810 (Клавиатура и мышь) проводной","p":30},{"c":"kbm","b":"A","n":"A4TECH KR-8520D (Клавиатура и мышь) проводной","p":11},{"c":"ram","b":"A","n":"Kingston DDR2 1Gb (800)","p":4},{"c":"ram","b":"A","n":"Kingston DDR3 8Gb (1600)","p":15},{"c":"ram","b":"A","n":"Kingston DDR4 8Gb (3200)","p":43},{"c":"ram","b":"A","n":"Kingston DDR4 16Gb (3200)","p":88},{"c":"ram","b":"A","n":"Casper DDR5 8Gb (4800)","p":100},{"c":"ram","b":"A","n":"COWECE DDR5 16Gb (4800)","p":202},{"c":"ram","b":"A","n":"COWECE DDR5 16Gb (5600)","p":225},{"c":"ram","b":"A","n":"V Color XSKY DDR5 32Gb (2*16Gb)(6000) CL30","p":530},{"c":"ram","b":"A","n":"Corsair DDR5 16Gb (6000) RGB CL38","p":260},{"c":"ram","b":"A","n":"TXRUI DDR5 16GB (5600)","p":225},{"c":"ram","b":"A","n":"TXRUI DDR5 16GB (4800)","p":202},{"c":"ram","b":"A","n":"GMOG DDR5 8GB (4800)","p":115},{"c":"ram","b":"A","n":"GMOG DDR5 16GB (5600)","p":230},{"c":"ram","b":"A","n":"GMOG DDR4 8GB (3200)","p":43},{"c":"ram","b":"A","n":"GMOG DDR4 16GB (3200)","p":88},{"c":"ssd","b":"A","n":"SSD MicroFrom 128Gb","p":20},{"c":"ssd","b":"A","n":"SSD MicroFrom 256Gb","p":29},{"c":"ssd","b":"A","n":"SSD MicroFrom 512Gb","p":53},{"c":"ssd","b":"A","n":"SSD MicroFrom 1Tb","p":107},{"c":"ssd","b":"A","n":"SSD MicroFrom NVMe 256Gb","p":37},{"c":"ssd","b":"A","n":"SSD MicroFrom NVMe 512Gb","p":65},{"c":"ssd","b":"A","n":"SSD MicroFrom NVMe 1Tb","p":120},{"c":"ssd","b":"A","n":"SSD Lexar NS100 256Gb","p":39},{"c":"ssd","b":"A","n":"Lexar nvme LNM 620 256GB","p":51},{"c":"ssd","b":"A","n":"Lexar nvme LNM 610 500GB","p":73},{"c":"ssd","b":"A","n":"Lexar nvme LNM 620 512GB","p":75},{"c":"ssd","b":"A","n":"Lexar nvme LNQ 780 512GB","p":82},{"c":"ssd","b":"A","n":"Lexar nvme LNM 610 1TB","p":126},{"c":"ssd","b":"A","n":"Lexar nvme LNM 610 2TB","p":198},{"c":"ssd","b":"A","n":"Lexar nvme LNQ 620 1TB","p":137},{"c":"ssd","b":"A","n":"Lexar nvme LNQ 700 2TB","p":200},{"c":"ssd","b":"A","n":"KingFast SSD 128Gb","p":20},{"c":"ssd","b":"A","n":"KingFast SSD 256Gb","p":29},{"c":"ssd","b":"A","n":"SSD KingFast 1Tb","p":105},{"c":"ssd","b":"A","n":"GMOG SSD 240Gb","p":29},{"c":"ssd","b":"A","n":"GMOG SSD 480Gb","p":48},{"c":"ssd","b":"A","n":"SSD NVMe 128Gb pullout","p":21},{"c":"ssd","b":"A","n":"SSD NVMe 256Gb pullout","p":35},{"c":"ssd","b":"A","n":"SSD NVMe 512Gb pullout","p":57},{"c":"ssd","b":"A","n":"Patriot NVMe 1TB GEN4x4 6200MB/S","p":125},{"c":"ssd","b":"A","n":"Adata NVMe 1TB GEN3x4","p":120},{"c":"ssd","b":"A","n":"Fanxiang SSD 512GB","p":53},{"c":"ssd","b":"A","n":"Samsung 990 Pro NVMEe 1TB","p":220},{"c":"ssd","b":"A","n":"Samsung 990 Evo Plus NVMEe 1TB","p":180}];
+const SEED_DATE = '02.12.2026';
+</script>
+<script>
+(() => {
+  const E = ENGINE;
+  const $ = s => document.querySelector(s);
+  const BR = { M: 'Malika B-19', A: 'Abu Saxiy R-22' };
+  const BR_SHORT = { M: 'Malika', A: 'Abu Saxiy' };
+
+  /* ---------- Saqlash (ixtiyoriy) ---------- */
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('xtech_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('xtech_' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  };
+
+  const seedMeta = { M: { date: SEED_DATE, src: 'XTECH_Malika_B-19_Price_5.xlsx' }, A: { date: SEED_DATE, src: 'Xtech_Computers_price_4_4.xls' } };
+  let prices = store.get('prices', null);
+  if (prices && prices.seed !== SEED_DATE) prices = null;
+  if (!prices || !Array.isArray(prices.items)) prices = { items: SEED, meta: seedMeta };
+  let items = E.withIds(prices.items.map(x => ({ ...x })));
+
+  const S = Object.assign({ tab: 'budget', ramGb: '0', ramSt: '0', cur: 'usd', purpose: 'game', mon: false, kbm: false, branch: 'all', mode: 'wholesale', rate: 12000, markup: '0', ip: '1' }, store.get('settings', {}));
+  if (S.v !== 2) { S.mode = 'wholesale'; S.v = 2; try { localStorage.setItem('xtech_settings', JSON.stringify(S)); } catch (e) { } }
+  const markup = () => { const v = parseFloat(String(S.markup).replace(',', '.')); return v > 0 ? Math.round(v * 100) / 100 : 0; };
+  let current = null; // {mode, parts, budget, purpose, notes, src, missing}
+  let sample = null, imgOk = false, imgFile = null;
+
+  const ICONS = {
+    cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+    mb: '<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="6" height="6" rx="1"/><path d="M16 7h2M16 10h2M7 16h11M7 18.5h11"/>',
+    ram: '<rect x="2" y="7" width="20" height="9" rx="1.5"/><path d="M6 10v3M10 10v3M14 10v3M18 10v3M5 16v3M19 16v3"/>',
+    gpu: '<rect x="2" y="6" width="20" height="11" rx="2"/><circle cx="8" cy="11.5" r="3"/><circle cx="16" cy="11.5" r="3"/><path d="M5 17v3M9 17v3"/>',
+    ssd: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h6M7 12h4"/><circle cx="17" cy="15" r="1"/>',
+    psu: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="10" cy="12" r="4"/><path d="M10 8v8M6 12h8M17 9v6"/>',
+    case: '<rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="14" r="3"/><path d="M9 6h6"/>',
+    cooler: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 10c0-3 1-5 3-6M14 12c3 0 5 1 6 3M12 14c0 3-1 5-3 6M10 12c-3 0-5-1-6-3"/>',
+    monitor: '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    kbm: '<rect x="2" y="7" width="15" height="10" rx="2"/><path d="M5 10h1M8 10h1M11 10h1M14 10h0M6 14h7"/><rect x="18" y="9" width="4" height="7" rx="2"/>'
+  };
+  const icon = (c, sz = 28) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[c] || ''}</svg>`;
+  const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const fmtUsd = v => '$' + (Math.round(v * 10) / 10).toLocaleString('en-US').replace(/,/g, ' ');
+  const fmtUzs = v => Math.round(v / 1000) * 1000 > 0 ? (Math.round(v / 1000) * 1000).toLocaleString('en-US').replace(/,/g, ' ') + " so'm" : "0 so'm";
+  const P = x => E.price(x, S.mode);
+
+  function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), 2200); }
+  function save() { store.set('settings', S); }
+
+  /* ---------- Kiritish ---------- */
+  const bIn = $('#budget');
+  function parseBudget() {
+    const v = parseFloat(String(bIn.value).replace(/\s/g, '').replace(',', '.'));
+    if (!(v > 0)) return 0;
+    return S.cur === 'usd' ? v : v / S.rate;
+  }
+  function fmtInput() {
+    const raw = bIn.value.replace(/[^\d.,]/g, '');
+    const [i, d] = raw.split(/[.,]/);
+    const g = (i || '').replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    bIn.value = d !== undefined ? g + '.' + d.slice(0, 2) : g;
+  }
+  function hint() {
+    const usd = parseBudget();
+    $('#budgetHint').textContent = !usd ? 'Summani kiriting' : S.cur === 'usd' ? `≈ ${fmtUzs(usd * S.rate)} (kurs ${S.rate.toLocaleString('en-US').replace(/,/g, ' ')})` : `≈ ${fmtUsd(usd)}`;
+  }
+  bIn.addEventListener('input', () => { fmtInput(); hint(); });
+  bIn.addEventListener('keydown', e => { if (e.key === 'Enter') { bIn.blur(); run(); } });
+
+  function segInit(id, key, after) {
+    const el = $(id);
+    el.querySelectorAll('button').forEach(b => {
+      b.classList.toggle('on', b.dataset.v === String(S[key]));
+      b.onclick = () => { S[key] = b.dataset.v; el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); save(); after && after(); };
+    });
+  }
+  segInit('#curSeg', 'cur', () => {
+    const usd = current ? current.budget : null;
+    if (usd) bIn.value = String(Math.round(S.cur === 'usd' ? usd : usd * S.rate)); fmtInput(); hint();
+  });
+  segInit('#branchSeg', 'branch', () => rerun());
+  segInit('#ramGbSeg', 'ramGb', () => { if (current && current.mode !== 'spec') run(true); });
+  segInit('#ramStSeg', 'ramSt', () => { if (current && current.mode !== 'spec') run(true); });
+  /* Ustama */
+  const mkIn = $('#mkIn');
+  function syncMk() {
+    const v = markup();
+    document.querySelectorAll('#mkSeg button').forEach(b => b.classList.toggle('on', +b.dataset.v === v));
+    if (document.activeElement !== mkIn) mkIn.value = v && ![10, 20, 30, 50].includes(v) ? String(v) : '';
+  }
+  function mkChanged() { save(); syncMk(); if (!current) return; if (current.mode === 'spec') render(); else run(true); }
+  document.querySelectorAll('#mkSeg button').forEach(b => b.onclick = () => { S.markup = b.dataset.v; mkIn.value = ''; mkChanged(); });
+  mkIn.addEventListener('input', () => { S.markup = mkIn.value.replace(/[^\d.,]/g, '') || '0'; mkChanged(); });
+  syncMk();
+  document.querySelectorAll('#purposes .pur').forEach(b => {
+    b.classList.toggle('on', b.dataset.v === S.purpose);
+    b.onclick = () => { S.purpose = b.dataset.v; document.querySelectorAll('#purposes .pur').forEach(x => x.classList.toggle('on', x === b)); save(); if (current && current.mode !== 'spec') run(true); };
+  });
+  function chip(id, key) {
+    const el = $(id); el.classList.toggle('on', !!S[key]);
+    el.onclick = () => { S[key] = !S[key]; el.classList.toggle('on', S[key]); save(); if (current && current.mode !== 'spec') run(true); };
+  }
+  chip('#optMon', 'mon'); chip('#optKbm', 'kbm');
+  $('#go').onclick = () => S.tab === 'spec' ? runSpec() : run();
+  function setTab(t) {
+    S.tab = t; save();
+    document.querySelectorAll('#modeTabs button').forEach(b => b.classList.toggle('on', b.dataset.v === t));
+    $('#specCard').hidden = t !== 'spec'; $('#budgetCard').hidden = t === 'spec';
+    $('#go').textContent = t === 'spec' ? 'Aniqlash' : "Yig'ib berish";
+    $('#result').hidden = true; current = null;
+  }
+  document.querySelectorAll('#modeTabs button').forEach(b => b.onclick = () => { if (S.tab !== b.dataset.v) setTab(b.dataset.v); });
+
+  /* ---------- Yig'ish ---------- */
+  function run(silent) {
+    const budget = parseBudget();
+    if (!budget) { if (!silent) { toast('Avval summani kiriting'); bIn.focus(); } return; }
+    if (budget - markup() < 60) { toast(markup() ? 'Ustamani hisobga olganda summa juda kichik' : 'Summa juda kichik'); return; }
+    const r = E.build(items, { budget: budget - markup(), purpose: S.purpose, mode: S.mode, branch: S.branch, monitor: S.mon, kbm: S.kbm, ramGb: +S.ramGb, ramSticks: +S.ramSt });
+    if (!r.ok) {
+      current = null;
+      const el = $('#result'); el.hidden = false;
+      el.innerHTML = `<div class="card empty-state">${esc(r.reason)}</div>`;
+      return;
+    }
+    current = { mode: 'budget', parts: r.parts, budget, purpose: S.purpose, notes: r.warnings || [] };
+    render();
+    if (!silent) setTimeout(() => $('#result').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  }
+
+  function capability(parts, purpose) {
+    const g = parts.gpu ? E.info(parts.gpu).score : 0;
+    const c = parts.cpu ? E.info(parts.cpu).score : 0;
+    const ram = parts.ram ? E.info(parts.ram).gb : 0;
+    if (purpose === 'game' || parts.gpu) {
+      if (!parts.gpu || g < 8) return "Yengil o'yinlar (CS 1.6, eski o'yinlar) va kundalik ishlar";
+      if (g < 20) return "CS2, Dota 2, GTA V — past/o'rta sozlamalarda";
+      if (g < 32) return "Full HD: mashhur o'yinlar o'rta sozlamalarda";
+      if (g < 50) return "Full HD: ko'p o'yinlar o'rta-yuqori sozlamalarda";
+      if (g < 70) return "Full HD: yuqori sozlamalar, 2K'da o'rta";
+      if (g < 95) return "Full HD/2K: yuqori sozlamalar, yangi o'yinlar silliq";
+      return "2K/4K: ultra sozlamalar";
+    }
+    if (purpose === 'work') return c >= 90 && ram >= 32 ? "Montaj va 3D: og'ir loyihalar ham bemalol" : c >= 60 ? "Montaj va dizayn: Full HD loyihalar bemalol" : "Yengil montaj va dizayn";
+    return c >= 45 ? "Ofis, internet, 1C, kino — juda tez ishlaydi" : c >= 20 ? "Ofis, internet, kino — bemalol" : "Oddiy ofis ishlari va internet";
+  }
+
+  /* ---------- Natijani chizish ---------- */
+  const baseCat = (slot, x) => (x && x.c) || String(slot).replace(/\d+$/, '');
+  const ordIdx = c => { const i = E.ORDER.indexOf(c); return i < 0 ? 99 : i; };
+
+  function render() {
+    const cur = current;
+    const { parts } = cur;
+    const isSpec = cur.mode === 'spec';
+    const partsTotal = E.total(parts, S.mode), mk = markup();
+    const total = partsTotal + mk;
+    const el = $('#result'); el.hidden = false;
+    let rows = '';
+    if (isSpec) {
+      const keys = Object.keys(parts).sort((a, b) => ordIdx(baseCat(a, parts[a])) - ordIdx(baseCat(b, parts[b])) || a.localeCompare(b));
+      for (const k of keys) rows += partRow(k, parts[k], null, null, false, cur.src[k]) + (parts[k].c === 'ram' ? qtyBar(k, parts[k]) : '');
+      cur.missing.forEach((m, i) => { rows += missRow(m, i); });
+      if (!keys.length && !cur.missing.length) rows = `<div class="card empty-state">Xarakteristikadan kompyuter qismlari topilmadi.</div>`;
+    } else {
+      for (const k of E.ORDER) {
+        const x = parts[k];
+        if (x) { rows += partRow(k, x) + (k === 'ram' ? qtyBar(k, x) : ''); continue; }
+        if (k === 'psu') { if (parts.case && E.info(parts.case).psu) rows += partRow(k, null, 'Korpus ichida (500W)', 'Alohida blok shart emas'); continue; }
+        if (k === 'gpu') { rows += partRow(k, null, 'Ichki grafika', "Videokarta qo'shish uchun bosing", true); continue; }
+        if (k === 'monitor' || k === 'kbm') rows += partRow(k, null, k === 'monitor' ? "Monitor qo'shish" : "Klaviatura + sichqoncha qo'shish", 'Bosib tanlang', true);
+      }
+    }
+    const notes = isSpec ? [] : cur.notes;
+    const purpose = isSpec ? (parts.gpu ? 'game' : 'office') : cur.purpose;
+    const ck = E.checks(parts, purpose);
+    const fixes = suggestFixes(parts, ck);
+    const ckIcon = { ok: '✓', warn: '!', bad: '✕' };
+    const ckHtml = ck.length ? `<div class="checks"><div class="ckh">Moslik tekshiruvi</div>${ck.map((c, i) => `<div class="ck ${c.st}"><span class="ci">${ckIcon[c.st]}</span><div><b>${esc(c.label)}</b><span>${esc(c.text)}</span>${fixes[i] ? `<button class="fix" data-fix="${i}">Tavsiya: ${esc(fixes[i].item.n)} — ${fmtUsd(P(fixes[i].item))}</button>` : ''}</div></div>`).join('')}</div>` : '';
+    const capTxt = parts.cpu ? capability(parts, purpose) : '';
+    let badge = '';
+    if (!isSpec) {
+      const left = cur.budget - total;
+      badge = left >= -0.01 ? `<span class="diff ok">${left < 1 ? 'Budjetga mos' : fmtUsd(left) + ' qoldi'}</span>` : `<span class="diff over">${fmtUsd(-left)} oshdi</span>`;
+    }
+    const nFound = Object.keys(parts).length, nMiss = isSpec ? cur.missing.length : 0;
+    const nApprox = isSpec ? Object.values(cur.src).filter(s => s.conf === 'approx').length : 0;
+    const showAi = isSpec && sample && cur.via !== 'ai' && (nMiss || nApprox) && cur.text;
+    el.innerHTML = `
+      <div class="card">
+        <div class="sum"><div><div class="t">${fmtUsd(total)}</div><div class="s">${fmtUzs(total * S.rate)}</div>${mk ? `<div class="brk">Qismlar ${fmtUsd(partsTotal)} + ustama ${fmtUsd(mk)}</div>` : `<div class="brk">${S.mode === 'retail' ? 'Yirik qismlarga +$5 bilan' : 'Prays narxida, ustamasiz'}</div>`}</div>${badge}</div>
+        ${isSpec ? `<div class="found">Topildi: ${nFound} ta${nApprox ? ` · taxminiy: ${nApprox}` : ''}${nMiss ? ` · praysda yo'q: ${nMiss}` : ''}${cur.via === 'ai' ? ' · AI orqali o\'qildi' : ''}</div>` : ''}
+        ${capTxt ? `<div class="cap"><b>Imkoniyati:</b> ${esc(capTxt)}</div>` : ''}
+        ${!isSpec && cur.budget - total > cur.budget * 0.25 && cur.budget - total > 60 ? `<div class="note">Praysdagi eng kuchli mos yig'ma shu. Ortgan pulga monitor yoki boshqa qo'shimcha taklif qilishingiz mumkin.</div>` : ''}
+        ${ckHtml}
+        ${notes.length ? `<div class="notes">${notes.map(n => `<div class="note">${esc(n)}</div>`).join('')}</div>` : ''}
+        ${showAi ? `<button class="btn2 ai" id="aiBtn">AI bilan aniqroq tekshirish</button>` : ''}
+      </div>
+      <div class="iprow"><p class="label">Qismlar · almashtirish uchun bosing</p><div class="seg sm" id="ipSeg"><button data-v="1" class="${S.ip !== '0' ? 'on' : ''}">Narx bilan</button><button data-v="0" class="${S.ip === '0' ? 'on' : ''}">Narxsiz</button></div></div>
+      <div class="parts">${rows}</div>
+      ${isSpec ? `<button class="part empty" data-add="1" style="margin-top:8px"><div class="pimg">${icon('case')}</div><div class="pbody"><div class="pname">Qism qo'shish</div><div class="pspec">Ro'yxatda yo'q qismni qo'lda tanlash</div></div><div class="pright"><span class="tag">+</span></div></button>` : ''}
+      <div class="actions">
+        <button class="btn2 pri" id="copyBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Nusxalash</button>
+        <button class="btn2" id="rebuildBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>${isSpec ? 'Qayta aniqlash' : 'Qaytadan'}</button>
+      </div>`;
+    el.querySelectorAll('.part[data-k]').forEach(b => b.onclick = () => openSwap(b.dataset.k));
+    el.querySelectorAll('#ipSeg button').forEach(b => b.onclick = () => { S.ip = b.dataset.v; save(); render(); toast(S.ip === '0' ? 'Qism narxlari yashirildi (nusxa matnida ham)' : "Qism narxlari ko'rsatiladi"); });
+    el.querySelectorAll('.qtybar').forEach(q => q.querySelectorAll('button').forEach(b => b.onclick = () => {
+      const k = q.dataset.k, x = cur.parts[k]; if (!x) return;
+      const n = Math.max(1, Math.min(4, (x.qty || 1) + (+b.dataset.d)));
+      cur.parts[k] = E.ramQty(x.base || x, n);
+      if (isSpec) cur.src[k] = { q: (cur.src[k] || {}).q || '', conf: 'manual' };
+      else cur.notes = [];
+      render();
+    }));
+    el.querySelectorAll('.part[data-miss]').forEach(b => b.onclick = () => openMissing(+b.dataset.miss));
+    const add = el.querySelector('.part[data-add]'); if (add) add.onclick = openAddCat;
+    $('#copyBtn').onclick = copyText;
+    $('#rebuildBtn').onclick = () => isSpec ? runSpec() : run(true);
+    const ai = $('#aiBtn'); if (ai) ai.onclick = () => runSpec(true);
+    el.querySelectorAll('.fix').forEach(b => b.onclick = () => {
+      const f = fixes[+b.dataset.fix]; if (!f) return;
+      if (isSpec) { cur.parts[f.slot] = f.item; cur.src[f.slot] = { q: (cur.src[f.slot] || {}).q || '', conf: 'manual' }; }
+      else { const r = E.applySwap(items, cur.parts, f.slot, f.item, { mode: S.mode, branch: S.branch }); cur.parts = r.parts; cur.notes = r.notes; }
+      render(); toast('Almashtirildi');
+    });
+  }
+
+  function qtyBar(k, x) {
+    const n = x.qty || 1, i = E.info(x), per = E.info(x.base || x);
+    return `<div class="qtybar" data-k="${esc(k)}"><span>Planka: <b>${i.sticks} ta</b> × ${per.gb / per.sticks}GB = <b>${i.gb}GB</b></span>
+      <div class="stp"><button data-d="-1" aria-label="Kamaytirish" ${n <= 1 ? 'disabled' : ''}>−</button><span>${n}</span><button data-d="1" aria-label="Ko'paytirish" ${n >= 4 ? 'disabled' : ''}>+</button></div></div>`;
+  }
+
+  /* Muammoli tekshiruvlar uchun praysdan eng arzon to'g'ri variant */
+  function suggestFixes(parts, ck) {
+    const pool = items.filter(x => x.p > 0 && (S.branch === 'all' || x.b === S.branch));
+    const out = {};
+    ck.forEach((c, i) => {
+      if (c.st === 'ok') return;
+      const { cpu, mb, gpu, ram } = parts;
+      let slot = null, item = null;
+      if (c.label === 'Blok pitaniya' && cpu) {
+        const need = E.psuNeed(cpu, gpu);
+        slot = 'psu'; item = E.cheapest(pool.filter(x => x.c === 'psu'), S.mode, x => E.psuOk(x, need));
+      } else if (c.label === 'Protsessor ↔ videokarta' && cpu && gpu && E.balance(cpu, gpu) < 0.8) {
+        const min = E.info(gpu).score * 0.8, sock = mb ? E.info(mb).socket : E.info(cpu).socket;
+        slot = 'cpu'; item = E.cheapest(pool.filter(x => x.c === 'cpu'), S.mode, x => E.info(x).socket === sock && E.info(x).score >= min && (!mb || E.mbOk(mb, x)));
+      } else if (c.label === 'Kuler' && cpu) {
+        slot = 'cooler'; item = E.cheapest(pool.filter(x => x.c === 'cooler'), S.mode, x => E.info(x).tier >= E.coolerNeed(cpu));
+      } else if (c.label === 'Xotira turi' && mb && ram) {
+        slot = 'ram'; const gb = E.info(ram).gb;
+        item = E.cheapest(E.ramOptions(pool), S.mode, x => E.info(x).ddr === E.info(mb).ddr && E.info(x).gb >= gb);
+      } else if (c.label === 'Soket' && cpu && mb) {
+        slot = 'mb'; item = E.cheapest(pool.filter(x => x.c === 'mb'), S.mode, x => E.info(x).socket === E.info(cpu).socket && (!ram || E.info(x).ddr === E.info(ram).ddr));
+      } else if (c.label === 'Grafika' && cpu) {
+        const min = 0; slot = 'gpu'; item = E.cheapest(pool.filter(x => x.c === 'gpu'), S.mode, x => E.info(x).score >= min);
+      }
+      if (item && slot) out[i] = { slot, item };
+    });
+    return out;
+  }
+
+  function partRow(k, x, altName, altSpec, empty, src) {
+    const c = baseCat(k, x);
+    const name = x ? (x.qty > 1 ? `${x.qty} × ${x.n}` : x.n) : altName;
+    const spec = x ? E.spec(x) : altSpec;
+    const used = x && E.info(x).used;
+    const conf = src ? (src.conf === 'approx' ? '<span class="tag approx">Taxminiy</span>' : src.conf === 'manual' ? '<span class="tag man">Tanlandi</span>' : '') : '';
+    return `<button class="part${empty ? ' empty' : ''}${x && x.c === 'ram' ? ' hasq' : ''}" data-k="${esc(k)}">
+      <div class="pimg">${icon(c)}</div>
+      <div class="pbody"><div class="pcat">${E.CAT_NAMES[c] || c}</div><div class="pname">${esc(name)}</div>${spec ? `<div class="pspec">${esc(spec)}</div>` : ''}${src && src.q && src.conf !== 'manual' ? `<div class="src">Mijozda: ${esc(src.q)}</div>` : ''}</div>
+      <div class="pright">${x ? `${S.ip !== '0' ? `<div class="pprice">${fmtUsd(P(x))}</div>` : ''}<span class="tag">${BR_SHORT[x.b] || ''}</span>${used ? '<span class="tag used">Ishlatilgan</span>' : ''}${conf}` : (empty ? '<span class="tag">+</span>' : '')}</div>
+    </button>`;
+  }
+  const MISS_NAMES = { hdd: 'HDD disk', other: 'Boshqa' };
+  function missRow(m, i) {
+    const canPick = !!E.CAT_NAMES[m.c];
+    return `<button class="part empty" data-miss="${i}">
+      <div class="pimg">${icon(E.CAT_NAMES[m.c] ? m.c : 'ssd')}</div>
+      <div class="pbody"><div class="pcat">${E.CAT_NAMES[m.c] || MISS_NAMES[m.c] || 'Boshqa'}</div><div class="pname">${esc(m.q)}</div><div class="pspec">${canPick ? "Praysda yo'q — o'xshashini tanlash uchun bosing" : "Praysda yo'q — mavjudligini menejer aniqlaydi"}</div></div>
+      <div class="pright"><span class="tag miss">Yo'q</span></div>
+    </button>`;
+  }
+
+  /* ---------- Almashtirish oynasi ---------- */
+  function openSheet(title, head, body) {
+    $('#sheetTitle').textContent = title; $('#sheetHead').innerHTML = head || ''; $('#sheetBody').innerHTML = body;
+    $('#sheet').classList.add('on'); $('#scrim').classList.add('on');
+    $('#sheetBody').scrollTop = 0;
+  }
+  function closeSheet() { $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); }
+  $('#scrim').onclick = closeSheet; $('#sheetX').onclick = closeSheet;
+
+  /* umumiy ro'yxat oynasi: list, joriy element, qo'shimcha "yo'q" variantlar, tanlanganda onPick(item|null) */
+  function pickerSheet(title, list, cur, extra, onPick, query) {
+    const curP = cur ? P(cur) : 0;
+    const rowsHtml = (q) => {
+      const ql = (q || '').toLowerCase();
+      let html = '';
+      for (const e of extra) if (!ql) html += `<button class="opt${e.cur ? ' cur' : ''}" data-none="1"><div class="on"><div class="nm">${esc(e.label)}</div></div><div class="pr"><div class="dl ${curP ? 'dn' : ''}">${curP ? '−' + fmtUsd(curP) : ''}</div></div></button>`;
+      const shown = ql ? list.filter(x => ql.split(/\s+/).every(w => x.n.toLowerCase().includes(w))) : list;
+      for (const x of shown.slice(0, 80)) {
+        const d = P(x) - curP;
+        const isCur = cur && (x.id === cur.id);
+        html += `<button class="opt${isCur ? ' cur' : ''}" data-id="${esc(x.id)}">
+          <div class="on"><div class="nm">${esc(x.qty > 1 ? x.qty + ' × ' + x.n : x.n)}</div><div class="sp">${esc([E.spec(x), BR_SHORT[x.b], E.info(x).used ? 'ishlatilgan' : ''].filter(Boolean).join(' · '))}</div></div>
+          <div class="pr">${fmtUsd(P(x))}${cur ? `<div class="dl ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${isCur ? 'hozirgi' : (d > 0 ? '+' : d < 0 ? '−' : '') + (Math.abs(d) >= 0.05 ? fmtUsd(Math.abs(d)) : '')}</div>` : ''}</div></button>`;
+      }
+      return html || '<div class="empty-state">Mos variant topilmadi</div>';
+    };
+    const head = list.length > 8 ? `<input class="search" id="swapSearch" placeholder="Qidirish…" autocomplete="off">` : '';
+    openSheet(title, head, (query ? `<div class="small" style="margin:0 0 10px">Mijozda: <b>${esc(query)}</b> — eng yaqinlari yuqorida</div>` : '') + rowsHtml(''));
+    const bind = () => $('#sheetBody').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const item = b.dataset.none ? null : list.find(x => x.id === b.dataset.id);
+      closeSheet(); onPick(item);
+    });
+    bind();
+    const s = $('#swapSearch'); if (s) s.oninput = () => { $('#sheetBody').innerHTML = rowsHtml(s.value); bind(); };
+  }
+
+  function openSwap(k) {
+    if (!current) return;
+    const opts = { mode: S.mode, branch: S.branch };
+    const parts = current.parts, cur = parts[k];
+    if (current.mode === 'spec') {
+      const c = baseCat(k, cur);
+      const q = current.src[k] && current.src[k].conf !== 'manual' ? current.src[k].q : '';
+      const list = SPEC.rank(items, c, q, opts);
+      pickerSheet(E.CAT_NAMES[c] || c, list, cur, [{ label: "Ro'yxatdan olib tashlash" }], item => {
+        if (item === null) { delete parts[k]; delete current.src[k]; }
+        else { parts[k] = item; current.src[k] = { q: (current.src[k] || {}).q || '', conf: 'manual' }; }
+        render();
+      }, q);
+      return;
+    }
+    const { list } = E.swapOptions(items, parts, k, opts);
+    const extra = [];
+    if (k === 'gpu' && parts.cpu && E.info(parts.cpu).igpu) extra.push({ label: 'Videokartasiz (ichki grafika)', cur: !cur });
+    if (k === 'monitor' || k === 'kbm') extra.push({ label: 'Kerak emas', cur: !cur });
+    pickerSheet(E.CAT_NAMES[k], list, cur, extra, item => {
+      const r = E.applySwap(items, parts, k, item, opts);
+      current.parts = r.parts; current.notes = r.notes;
+      render();
+      if (r.notes.length) toast(r.notes[0]);
+    });
+  }
+  function addPart(c, item, q) {
+    let slot = c, n = 2;
+    while (current.parts[slot]) slot = c + (n++);
+    current.parts[slot] = item; current.src[slot] = { q: q || '', conf: 'manual' };
+  }
+  function openMissing(i) {
+    const m = current.missing[i];
+    if (!m) return;
+    if (!E.CAT_NAMES[m.c]) {
+      openSheet(MISS_NAMES[m.c] || 'Boshqa', '', `<div class="meta">«${esc(m.q)}» praysda topilmadi. Bu qism uchun narxni menejer aytadi.</div>
+        <button class="btn2 mt" id="pickCat" style="width:100%">Toifani tanlab, praysdan qidirish</button>
+        <button class="linkbtn" id="dropMiss">Ro'yxatdan olib tashlash</button>`);
+      $('#pickCat').onclick = () => openAddCat(m.q, i);
+      $('#dropMiss').onclick = () => { current.missing.splice(i, 1); closeSheet(); render(); };
+      return;
+    }
+    const list = SPEC.rank(items, m.c, m.q, { mode: S.mode, branch: S.branch });
+    pickerSheet(E.CAT_NAMES[m.c], list, null, [{ label: "Ro'yxatdan olib tashlash" }], item => {
+      current.missing.splice(i, 1);
+      if (item) addPart(m.c, item, m.q);
+      render();
+    }, m.q);
+  }
+  function openAddCat(q, missIdx) {
+    q = typeof q === 'string' ? q : '';
+    const body = E.ORDER.map(c => `<button class="opt" data-c="${c}"><div class="pimg" style="flex:0 0 40px;width:40px;height:40px">${icon(c, 22)}</div><div class="on"><div class="nm">${E.CAT_NAMES[c]}</div></div></button>`).join('');
+    openSheet("Qaysi qism?", '', body);
+    $('#sheetBody').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const c = b.dataset.c;
+      const list = SPEC.rank(items, c, q, { mode: S.mode, branch: S.branch });
+      pickerSheet(E.CAT_NAMES[c], list, null, [], item => {
+        if (!item) return;
+        if (missIdx !== undefined) current.missing.splice(missIdx, 1);
+        addPart(c, item, q); render();
+      }, q);
+    });
+  }
+
+  /* ---------- Matn ---------- */
+  function buildText() {
+    const { parts } = current;
+    const isSpec = current.mode === 'spec';
+    const mk = markup();
+    const total = E.total(parts, S.mode) + mk;
+    // ustamani qismlar narxiga ularning ulushiga qarab taqsimlash (jami mos kelishi uchun, butun dollarlarda)
+    const add = {};
+    if (mk && S.ip !== '0') {
+      const ks = Object.keys(parts).filter(k => parts[k]);
+      const sum = ks.reduce((a, k) => a + P(parts[k]), 0) || 1;
+      let used = 0;
+      ks.forEach(k => { add[k] = Math.floor(mk * P(parts[k]) / sum); used += add[k]; });
+      const big = ks.slice().sort((a, b) => P(parts[b]) - P(parts[a]));
+      let rest = Math.round((mk - used) * 100) / 100, i = 0;
+      while (rest >= 1 && big.length) { add[big[i % big.length]] += 1; rest -= 1; i++; }
+      if (rest > 0 && big.length) add[big[0]] = Math.round((add[big[0]] + rest) * 100) / 100;
+    }
+    const L = [];
+    L.push(isSpec ? "🖥 XTECH COMPUTERS — siz so'ragan yig'ma" : "🖥 XTECH COMPUTERS — kompyuter yig'masi");
+    if (!isSpec) L.push(`🎯 Maqsad: ${E.PURPOSES[current.purpose].label}`);
+    L.push('');
+    const keys = isSpec ? Object.keys(parts).sort((a, b) => ordIdx(baseCat(a, parts[a])) - ordIdx(baseCat(b, parts[b]))) : E.ORDER;
+    for (const k of keys) {
+      const x = parts[k];
+      if (!x) {
+        if (k === 'psu' && parts.case && E.info(parts.case).psu) L.push(`▫️ ${E.CAT_NAMES.psu}: korpus ichida (500W)`);
+        if (k === 'gpu' && parts.cpu) L.push(`▫️ ${E.CAT_NAMES.gpu}: ichki grafika`);
+        continue;
+      }
+      const name = x.qty > 1 ? `${x.qty} × ${x.n}` : x.n;
+      L.push(`▪️ ${E.CAT_NAMES[baseCat(k, x)]}: ${name}` + (S.ip !== '0' ? ` — ${fmtUsd(P(x) + (add[k] || 0))}` : ''));
+    }
+    if (isSpec) for (const m of current.missing) L.push(`▫️ ${E.CAT_NAMES[m.c] || MISS_NAMES[m.c] || 'Boshqa'}: ${m.q} — mavjudligini aniqlab beramiz`);
+    L.push('━━━━━━━━━━━━');
+    L.push(`💰 Jami: ${fmtUsd(total)} (≈ ${fmtUzs(total * S.rate)})`);
+    const pp = isSpec ? (parts.gpu ? 'game' : 'office') : current.purpose;
+    if (parts.cpu) L.push(`⚡ ${capability(parts, pp)}`);
+    if (parts.cpu) {
+      const ck = E.checks(parts, pp);
+      const need = E.psuNeed(parts.cpu, parts.gpu);
+      if (ck.every(c => c.st === 'ok')) L.push(`✅ Barcha qismlar bir-biriga mos (iste'mol ~${need.load}W, blok pitaniya yetarli)`);
+    }
+    L.push('');
+    L.push("✅ Kafolat 6 oy · Toshkent bo'ylab Yandex, viloyatlarga BTS orqali yetkazib beramiz");
+    L.push("📍 Malika savdo kompleksi, B-blok, 19-do'kon");
+    L.push("📍 Abu Saxiy bozori, R-blok, 22-do'kon");
+    L.push('📞 (99) 211-11-81 · (93) 574-53-35');
+    return L.join('\n');
+  }
+  async function copyText() {
+    const t = buildText();
+    try { await navigator.clipboard.writeText(t); toast('Nusxalandi — mijozga yuboring'); }
+    catch (e) {
+      openSheet('Matnni nusxalang', '', `<textarea class="copy" id="copyArea" readonly>${esc(t)}</textarea><div class="small">Matnni bosib turing va «Nusxalash»ni tanlang.</div>`);
+      const a = $('#copyArea'); a.focus(); a.select();
+    }
+  }
+
+  /* ---------- Xarakteristika rejimi ---------- */
+  const specIn = $('#specText');
+  specIn.value = store.get('specText', '');
+  specIn.addEventListener('input', () => store.set('specText', specIn.value));
+  function setImg(f) {
+    imgFile = f || null;
+    const pv = $('#imgPrev');
+    if (pv._url) { URL.revokeObjectURL(pv._url); pv._url = null; }
+    if (!imgFile) { pv.innerHTML = ''; return; }
+    pv._url = URL.createObjectURL(imgFile);
+    pv.innerHTML = `<div class="thumb"><img src="${pv._url}" alt=""><button aria-label="O'chirish">✕</button></div>`;
+    pv.querySelector('button').onclick = () => setImg(null);
+  }
+  $('#imgIn').onchange = e => { const f = e.target.files[0]; if (f) setImg(f); e.target.value = ''; };
+  specIn.addEventListener('paste', e => {
+    const f = [...(e.clipboardData && e.clipboardData.files || [])].find(x => /^image\//.test(x.type));
+    if (f && imgOk) { e.preventDefault(); setImg(f); toast("Rasm qo'shildi"); }
+  });
+  $('#clearSpec').onclick = () => { specIn.value = ''; store.set('specText', ''); setImg(null); specIn.focus(); };
+  function updateImgUI() {
+    $('#imgPick').classList.toggle('dis', !imgOk);
+    $('#specHint').textContent = imgOk ? "Mijoz yozgan matnni qo'ying yoki skrinshot/rasm qo'shing." : sample
+      ? "Mijoz yozgan matnni nusxalab qo'ying."
+      : "Mijoz yozgan matnni nusxalab qo'ying. Rasmdan o'qish Claude ilovasi ichida ochilganda ishlaydi.";
+  }
+  updateImgUI();
+  try {
+    if (window.claude && claude.use) claude.use('sample').then(async s => {
+      sample = s || null;
+      if (sample) { const lim = await sample.limits().catch(() => null); imgOk = !!(lim && lim.images); }
+      updateImgUI();
+    }).catch(() => { });
+  } catch (e) { }
+
+  function showLoading(msg) {
+    const el = $('#result'); el.hidden = false;
+    el.innerHTML = `<div class="card"><div class="loading"><div class="spin"></div><div>${esc(msg)}</div></div></div>`;
+    setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  }
+  function setSpecResult(list, via, text) {
+    const r = SPEC.matchList(items, list, { mode: S.mode, branch: S.branch });
+    current = { mode: 'spec', parts: r.parts, src: r.src, missing: r.missing, list, via, text, budget: null, notes: [] };
+    render();
+  }
+  let aiCtl = null;
+  async function runSpec(forceAi) {
+    const text = specIn.value.trim();
+    if (!text && !imgFile) { toast("Matn yoki rasm qo'shing"); specIn.focus(); return; }
+    const useAi = sample && (imgFile || forceAi);
+    if (!useAi) {
+      const list = SPEC.parseText(text);
+      setSpecResult(list, 'local', text);
+      setTimeout(() => $('#result').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+      return;
+    }
+    showLoading(imgFile ? "Rasm o'qilmoqda… 10–40 soniya" : "AI tekshirmoqda…");
+    $('#go').disabled = true;
+    aiCtl = new AbortController();
+    try {
+      const prompt = SPEC.AI_PROMPT + (text ? `\n\nText from the seller/customer:\n"""\n${text.slice(0, 6000)}\n"""` : '\n\nThe components are in the attached image.');
+      const opt = { signal: aiCtl.signal, modelTier: imgFile ? 'default' : 'quick' };
+      if (imgFile) opt.images = [imgFile];
+      const res = await sample.json(prompt, opt);
+      const list = res && Array.isArray(res.items) ? res.items.filter(x => x && typeof x === 'object').map(x => ({ c: String(x.c || 'other'), q: String(x.q || ''), qty: x.qty })) : [];
+      if (!list.length && text) { setSpecResult(SPEC.parseText(text), 'local', text); toast("AI hech narsa topmadi — matn bo'yicha ko'rsatildi"); }
+      else setSpecResult(list, 'ai', text);
+    } catch (e) {
+      const code = e && e.code;
+      const msg = code === 'not_granted' || code === 'sampling_disabled' ? "Claude'dan foydalanishga ruxsat berilmadi"
+        : code === 'rate_limited' ? "Juda ko'p so'rov — birozdan keyin urinib ko'ring"
+          : code === 'image_rejected' ? "Bu rasmni o'qib bo'lmadi — boshqa rasm tanlang"
+            : code === 'cancelled' ? "To'xtatildi" : "Aniqlab bo'lmadi — qayta urinib ko'ring";
+      if (code === 'not_granted' || code === 'sampling_disabled' || code === 'images_unavailable') { if (code !== 'images_unavailable') sample = null; imgOk = false; updateImgUI(); }
+      if (text) { setSpecResult(SPEC.parseText(text), 'local', text); toast(msg); }
+      else { const el = $('#result'); el.innerHTML = `<div class="card empty-state">${esc(msg)}</div>`; }
+    } finally { $('#go').disabled = false; aiCtl = null; }
+  }
+  function rerun() {
+    if (!current) return;
+    if (current.mode === 'spec') setSpecResult(current.list, current.via, current.text);
+    else run(true);
+  }
+
+  /* ---------- Sozlamalar ---------- */
+  function counts(br) {
+    const c = {}; items.filter(x => x.b === br).forEach(x => c[x.c] = (c[x.c] || 0) + 1);
+    return c;
+  }
+  function metaLine(br) {
+    const m = (prices.meta || {})[br] || {};
+    const c = counts(br);
+    const n = Object.values(c).reduce((a, b) => a + b, 0);
+    const parts = ['cpu', 'gpu', 'mb', 'ram', 'ssd', 'psu', 'case', 'cooler', 'monitor'].map(k => `${E.CAT_NAMES[k]} ${c[k] || 0}`).join(' · ');
+    return `<div class="meta"><b>${BR[br]}</b> — ${n} ta mahsulot · ${esc(m.date || '')}${m.src ? ' · ' + esc(m.src) : ''}<br>${parts}</div>`;
+  }
+  function openSettings() {
+    const body = `
+      <div class="set"><p class="label">Narx turi</p>
+        <div class="seg" id="modeSeg"><button data-v="wholesale">Prays narxi</button><button data-v="retail">Yirik qismlarga +$5</button></div>
+        <div class="small">Odatda "Prays narxi" tanlanadi va ustama asosiy ekranda qo'shiladi. "+$5" — protsessor, videokarta, ona plata, xotira, SSD va monitorning har biriga $5 qo'shadi.</div></div>
+      <div class="set"><p class="label">Dollar kursi (so'm)</p>
+        <input class="field" id="rateIn" inputmode="numeric" value="${S.rate}"></div>
+      <div class="set"><p class="label">Yangi prays-list (xlsx)</p>
+        <div class="seg" id="upBranch"><button data-v="auto" class="on">Avto</button><button data-v="M">Malika</button><button data-v="A">Abu Saxiy</button></div>
+        <label class="upl mt"><input type="file" id="fileIn" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">Faylni tanlash</label>
+        <div class="small">Filial fayl nomidan aniqlanadi (masalan «XTECH_Malika_B-19_Price…»). Narxi bo'sh mahsulot sotuvda yo'q deb hisoblanadi.</div>
+        <div id="upStatus"></div></div>
+      <div class="set"><p class="label">Hozirgi prays</p>${metaLine('M')}${metaLine('A')}
+        <button class="linkbtn" id="resetBtn">Boshlang'ich narxlarga qaytarish</button></div>`;
+    openSheet('Sozlamalar', '', body);
+    const ms = $('#modeSeg');
+    ms.querySelectorAll('button').forEach(b => {
+      b.classList.toggle('on', b.dataset.v === S.mode);
+      b.onclick = () => { S.mode = b.dataset.v; ms.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); save(); rerun(); };
+    });
+    $('#rateIn').oninput = e => { const v = parseFloat(e.target.value.replace(/\s/g, '')); if (v > 1000) { S.rate = v; save(); hint(); if (current) render(); } };
+    let upBr = 'auto';
+    $('#upBranch').querySelectorAll('button').forEach(b => b.onclick = () => { upBr = b.dataset.v; $('#upBranch').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+    $('#fileIn').onchange = e => { const f = e.target.files[0]; if (f) handleFile(f, upBr); e.target.value = ''; };
+    $('#resetBtn').onclick = () => {
+      prices = { items: SEED, meta: seedMeta }; items = E.withIds(SEED.map(x => ({ ...x })));
+      try { localStorage.removeItem('xtech_prices'); } catch (e) { }
+      toast("Boshlang'ich narxlar tiklandi"); closeSheet(); rerun(); renderFoot();
+    };
+  }
+  $('#openSettings').onclick = openSettings;
+
+  function loadXLSX() {
+    if (window.XLSX) return Promise.resolve();
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+      s.onload = res; s.onerror = () => rej(new Error("Excel o'quvchi yuklanmadi — internetni tekshiring"));
+      document.head.appendChild(s);
+    });
+  }
+  async function handleFile(file, upBr) {
+    const st = $('#upStatus');
+    let br = upBr;
+    if (br === 'auto') br = /malika/i.test(file.name) ? 'M' : /abu|saxiy|sahiy|сахий/i.test(file.name) ? 'A' : null;
+    if (!br) { st.innerHTML = `<div class="note">Fayl nomidan filial aniqlanmadi. Yuqoridan «Malika» yoki «Abu Saxiy»ni tanlab, faylni qayta yuklang.</div>`; return; }
+    st.innerHTML = `<div class="meta">O'qilmoqda…</div>`;
+    try {
+      await loadXLSX();
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      const sheets = wb.SheetNames.map(n => ({ name: n, rows: XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null }) }));
+      const { items: got } = E.parseSheets(sheets, br);
+      const c = {}; got.forEach(x => c[x.c] = (c[x.c] || 0) + 1);
+      if (got.length < 10 || !c.cpu || !c.mb) {
+        st.innerHTML = `<div class="note">Fayldan yetarli mahsulot topilmadi (${got.length} ta). Prays formati o'zgargan bo'lishi mumkin — faylni menga yuboring, moslab beraman.</div>`;
+        return;
+      }
+      const keep = prices.items.filter(x => x.b !== br);
+      const today = new Date();
+      const d = `${String(today.getDate()).padStart(2, '0')}.${String(today.getMonth() + 1).padStart(2, '0')}.${today.getFullYear()}`;
+      prices = { seed: SEED_DATE, items: keep.concat(got), meta: { ...(prices.meta || seedMeta), [br]: { date: d, src: file.name } } };
+      items = E.withIds(prices.items.map(x => ({ ...x, id: undefined })));
+      const saved = store.set('prices', prices);
+      st.innerHTML = `<div class="meta"><b>${BR[br]} yangilandi:</b> ${got.length} ta mahsulot<br>${Object.entries(c).map(([k, v]) => `${E.CAT_NAMES[k]} ${v}`).join(' · ')}${saved ? '' : '<br>Diqqat: telefon xotirasiga saqlanmadi, sahifa yopilsa qayta yuklash kerak.'}</div>`;
+      toast('Prays yangilandi');
+      renderFoot();
+      rerun();
+    } catch (err) {
+      st.innerHTML = `<div class="note">Xatolik: ${esc(err.message || err)}</div>`;
+    }
+  }
+
+  function renderFoot() {
+    const m = prices.meta || {};
+    $('#foot').innerHTML = `Prays: Malika ${esc((m.M || {}).date || '—')} · Abu Saxiy ${esc((m.A || {}).date || '—')}<br>Narxlar va mavjudlikni menejer tasdiqlaydi`;
+  }
+  renderFoot();
+  hint();
+  setTab(S.tab === 'spec' ? 'spec' : 'budget');
+
+  /* ---------- Kompyuterga (Windows/Mac) dastur sifatida o'rnatish ---------- */
+  const APP_ICON = 'data:image/png;base64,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';
+  (async () => {
+    try {
+      if (!(window.claude && claude.use)) return;
+      const d = await claude.use('desktop');
+      if (!d) return;
+      if (d.app && d.app.dock) { d.app.dock.setIcon(APP_ICON).catch(() => { }); return; }
+      if (d.install && (await d.install.state()) === 'available') {
+        const b = $('#installBtn'); b.hidden = false;
+        b.onclick = async () => {
+          try {
+            const r = await d.install.request();
+            if (r === 'installed') { toast("O'rnatilmoqda — dastur alohida oynada ochiladi"); b.hidden = true; }
+            else if (r === 'failed' || r === 'unavailable') toast("O'rnatib bo'lmadi");
+          } catch (e) { toast("O'rnatib bo'lmadi"); }
+        };
+      }
+    } catch (e) { }
+  })();
+})();
+
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>

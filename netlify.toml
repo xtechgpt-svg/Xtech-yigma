@@ -1,0 +1,14 @@
+# Netlify: sayt "site" papkasidan joylanadi, qurish (build) kerak emas
+[build]
+  publish = "site"
+  command = ""
+
+# Service worker har doim yangisini olsin (yangi narxlar darrov chiqishi uchun)
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"

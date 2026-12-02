@@ -1,0 +1,11 @@
+import json
+t=open('src/template.html',encoding='utf8').read()
+seed=json.load(open('seed.json',encoding='utf8'))
+t=t.replace('/*ENGINE*/',open('src/engine.js',encoding='utf8').read())
+t=t.replace('/*SEED*/',json.dumps(seed,ensure_ascii=False,separators=(',',':')))
+t=t.replace('/*SEED_DATE*/','02.12.2026')
+t=t.replace('/*SPEC*/',open('src/spec.js',encoding='utf8').read())
+t=t.replace('/*APP*/',open('src/app.js',encoding='utf8').read())
+import os; os.makedirs('dist',exist_ok=True)
+open('dist/index.html','w',encoding='utf8').write(t)
+print(len(t))
