@@ -10,7 +10,7 @@
     set(k, v) { try { localStorage.setItem('xtech_' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   };
 
-  const seedMeta = { M: { date: SEED_DATE, src: 'XTECH_Malika_B-19_Price_5.xlsx' }, A: { date: SEED_DATE, src: 'Xtech_Computers_price_4_4.xls' } };
+  const seedMeta = { M: { date: '/*DATE_M*/', src: 'XTECH_Malika_B-19_Price_5.xlsx' }, A: { date: '/*DATE_A*/', src: 'Xtech_Computers_price_5.xls' } };
   let prices = store.get('prices', null);
   if (prices && prices.seed !== SEED_DATE) prices = null;
   if (!prices || !Array.isArray(prices.items)) prices = { items: SEED, meta: seedMeta };
