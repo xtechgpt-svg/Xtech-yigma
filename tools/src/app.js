@@ -3,6 +3,11 @@
   const $ = s => document.querySelector(s);
   const BR = { M: 'Malika B-19', A: 'Abu Saxiy R-22' };
   const BR_SHORT = { M: 'Malika', A: 'Abu Saxiy' };
+  const SHOPS = [
+    { name: 'Malika B-19', addr: "Malika savdo kompleksi, B-blok, 19-do'kon", tels: ['(97) 430-16-17', '(97) 199-91-92'] },
+    { name: 'Abu Saxiy R-22', addr: "Abu Saxiy bozori, R-blok, 22-do'kon", tels: ['(99) 211-11-81', '(93) 574-53-35'] }
+  ];
+  const telHref = t => 'tel:+998' + t.replace(/\D/g, '');
 
   /* ---------- Saqlash (ixtiyoriy) ---------- */
   const store = {
@@ -226,7 +231,8 @@
       <div class="actions">
         <button class="btn2 pri" id="copyBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Nusxalash</button>
         <button class="btn2" id="rebuildBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>${isSpec ? 'Qayta aniqlash' : 'Qaytadan'}</button>
-      </div>`;
+      </div>
+      <div class="shops">${SHOPS.map(sh => `<div class="shop"><div class="shn">${esc(sh.name)}</div><div class="sha">${esc(sh.addr)}</div><div class="tels">${sh.tels.map(t => `<a href="${telHref(t)}">${esc(t)}</a>`).join('')}</div></div>`).join('')}</div>`;
     el.querySelectorAll('.part[data-k]').forEach(b => b.onclick = () => openSwap(b.dataset.k));
     el.querySelectorAll('#fpsSeg button').forEach(b => b.onclick = () => { S.fps = b.dataset.v; save(); render(); toast(S.fps === '0' ? 'FPS yashirildi (nusxa matnida ham)' : "FPS ko'rsatiladi va matnga qo'shiladi"); });
     el.querySelectorAll('#ipSeg button').forEach(b => b.onclick = () => { S.ip = b.dataset.v; save(); render(); toast(S.ip === '0' ? 'Qism narxlari yashirildi (nusxa matnida ham)' : "Qism narxlari ko'rsatiladi"); });
@@ -460,9 +466,7 @@
     }
     L.push('');
     L.push("✅ Kafolat 6 oy · Toshkent bo'ylab Yandex, viloyatlarga BTS orqali yetkazib beramiz");
-    L.push("📍 Malika savdo kompleksi, B-blok, 19-do'kon · 📞 (97) 430-16-17, (97) 199-91-92");
-    L.push("📍 Abu Saxiy bozori, R-blok, 22-do'kon");
-    L.push('📞 (99) 211-11-81 · (93) 574-53-35');
+    for (const sh of SHOPS) { L.push(`📍 ${sh.addr}`); L.push(`📞 ${sh.tels.join(' · ')}`); }
     return L.join('\n');
   }
   async function copyText() {
