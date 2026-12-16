@@ -258,7 +258,10 @@ const ENGINE = (() => {
     const pool = allItems.filter(x => x.p > 0 && (branch === 'all' || x.b === branch));
     const by = c => pool.filter(x => x.c === c);
     const cpus = by('cpu').filter(x => info(x).socket);
-    const gpus = by('gpu'), mbs = by('mb').filter(x => info(x).socket && info(x).ddr);
+    const wantDdr = +opts.ddr || 0;
+    const mbsAll = by('mb').filter(x => info(x).socket && info(x).ddr);
+    const gpus = by('gpu');
+    let mbs = wantDdr ? mbsAll.filter(x => info(x).ddr === wantDdr) : mbsAll;
     const rams = ramOptions(pool, 4), ssds = by('ssd'), psus = by('psu'), cases = by('case'), coolers = by('cooler');
     const mons = by('monitor'), kbms = by('kbm');
     const warnings = [];
@@ -360,6 +363,12 @@ const ENGINE = (() => {
     if (!best && ramSticks) { ramSticks = 0; best = searchAll(); if (best) warnings.push(`${wantSt} ta plankali ${wantGb ? wantGb + 'GB ' : ''}xotira praysda yo'q yoki summaga sig'madi — boshqa planka soni qo'yildi`); }
     while (!best && ramGb > 8) { ramGb = ramGb / 2; best = searchAll(); if (best) warnings.push(`${wantGb}GB xotira bu summaga sig'madi — ${ramGb}GB qo'yildi`); }
     if (!best && ramGb) { ramGb = 0; minRam = P.minRam(budget); best = searchAll(); if (best) warnings.push(`${wantGb}GB xotira bu summaga sig'madi — kichikroq hajm qo'yildi`); }
+    if (!best && wantDdr) {
+      mbs = mbsAll; for (const k in platCache) delete platCache[k];
+      ramGb = wantGb; ramSticks = wantSt; minRam = P.minRam(budget);
+      best = searchAll();
+      if (best) warnings.push(`DDR${wantDdr} xotirali yig'ma bu summaga chiqmadi — DDR${info(best.mb).ddr} qo'yildi`);
+    }
     if (!best) {
       return { ok: false, reason: "Bu summaga prays bo'yicha yig'ma chiqmadi. Summani oshirib ko'ring.", parts };
     }

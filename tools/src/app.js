@@ -16,7 +16,7 @@
   if (!prices || !Array.isArray(prices.items)) prices = { items: SEED, meta: seedMeta };
   let items = E.withIds(prices.items.map(x => ({ ...x })));
 
-  const S = Object.assign({ tab: 'budget', ramGb: '0', ramSt: '0', cur: 'usd', purpose: 'game', mon: false, kbm: false, branch: 'all', mode: 'wholesale', rate: 12000, markup: '0', ip: '1', fps: '1' }, store.get('settings', {}));
+  const S = Object.assign({ tab: 'budget', ramGb: '0', ramSt: '0', cur: 'usd', purpose: 'game', mon: false, kbm: false, branch: 'all', mode: 'wholesale', rate: 12000, markup: '0', ip: '1', fps: '1', ddr: '0', theme: 'purple' }, store.get('settings', {}));
   if (S.v !== 2) { S.mode = 'wholesale'; S.v = 2; try { localStorage.setItem('xtech_settings', JSON.stringify(S)); } catch (e) { } }
   const markup = () => { const v = parseFloat(String(S.markup).replace(',', '.')); return v > 0 ? Math.round(v * 100) / 100 : 0; };
   let current = null; // {mode, parts, budget, purpose, notes, src, missing}
@@ -42,6 +42,18 @@
 
   function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), 2200); }
   function save() { store.set('settings', S); }
+  const THEMES = [
+    { id: 'purple', name: 'Binafsha', sw: 'linear-gradient(135deg,#7c3aed,#c084fc)', meta: '#0b0716' },
+    { id: 'red', name: 'Qora-qizil', sw: 'linear-gradient(135deg,#0b0b0d 45%,#e11d2e 45%)', meta: '#0b0b0d' },
+    { id: 'blue', name: "Ko'k", sw: 'linear-gradient(135deg,#1d4ed8,#38bdf8)', meta: '#07101d' },
+    { id: 'light', name: "Yorug'", sw: 'linear-gradient(135deg,#ffffff 50%,#7c3aed 50%)', meta: '#f3f2f7' }
+  ];
+  function applyTheme() {
+    const t = THEMES.find(x => x.id === S.theme) || THEMES[0];
+    if (t.id === 'purple') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t.id;
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t.meta;
+  }
+  applyTheme();
 
   /* ---------- Kiritish ---------- */
   const bIn = $('#budget');
@@ -75,8 +87,19 @@
     if (usd) bIn.value = String(Math.round(S.cur === 'usd' ? usd : usd * S.rate)); fmtInput(); hint();
   });
   segInit('#branchSeg', 'branch', () => rerun());
-  segInit('#ramGbSeg', 'ramGb', () => { if (current && current.mode !== 'spec') run(true); });
-  segInit('#ramStSeg', 'ramSt', () => { if (current && current.mode !== 'spec') run(true); });
+  function ramSum() {
+    const p = [];
+    if (S.ramGb !== '0') p.push(S.ramGb + 'GB');
+    if (S.ramSt !== '0') p.push(S.ramSt + ' ta planka');
+    if (S.ddr !== '0') p.push('DDR' + S.ddr);
+    $('#ramSum').textContent = p.length ? p.join(' · ') : 'Avto';
+  }
+  const ramChanged = () => { ramSum(); if (current && current.mode !== 'spec') run(true); };
+  segInit('#ramGbSeg', 'ramGb', ramChanged);
+  segInit('#ramStSeg', 'ramSt', ramChanged);
+  segInit('#ddrSeg', 'ddr', ramChanged);
+  ramSum();
+  if (S.ramGb !== '0' || S.ramSt !== '0' || S.ddr !== '0') $('#ramBox').open = true;
   /* Ustama */
   const mkIn = $('#mkIn');
   function syncMk() {
@@ -112,7 +135,7 @@
     const budget = parseBudget();
     if (!budget) { if (!silent) { toast('Avval summani kiriting'); bIn.focus(); } return; }
     if (budget - markup() < 60) { toast(markup() ? 'Ustamani hisobga olganda summa juda kichik' : 'Summa juda kichik'); return; }
-    const r = E.build(items, { budget: budget - markup(), purpose: S.purpose, mode: S.mode, branch: S.branch, monitor: S.mon, kbm: S.kbm, ramGb: +S.ramGb, ramSticks: +S.ramSt });
+    const r = E.build(items, { budget: budget - markup(), purpose: S.purpose, mode: S.mode, branch: S.branch, monitor: S.mon, kbm: S.kbm, ramGb: +S.ramGb, ramSticks: +S.ramSt, ddr: +S.ddr });
     if (!r.ok) {
       current = null;
       const el = $('#result'); el.hidden = false;
@@ -437,7 +460,7 @@
     }
     L.push('');
     L.push("✅ Kafolat 6 oy · Toshkent bo'ylab Yandex, viloyatlarga BTS orqali yetkazib beramiz");
-    L.push("📍 Malika savdo kompleksi, B-blok, 19-do'kon");
+    L.push("📍 Malika savdo kompleksi, B-blok, 19-do'kon · 📞 (97) 430-16-17, (97) 199-91-92");
     L.push("📍 Abu Saxiy bozori, R-blok, 22-do'kon");
     L.push('📞 (99) 211-11-81 · (93) 574-53-35');
     return L.join('\n');
@@ -548,6 +571,8 @@
   }
   function openSettings() {
     const body = `
+      <div class="set"><p class="label">Mavzu</p>
+        <div class="themes" id="themeSeg">${THEMES.map(t => `<button class="th${S.theme === t.id ? ' on' : ''}" data-v="${t.id}"><i style="background:${t.sw}"></i>${t.name}</button>`).join('')}</div></div>
       <div class="set"><p class="label">Narx turi</p>
         <div class="seg" id="modeSeg"><button data-v="wholesale">Prays narxi</button><button data-v="retail">Yirik qismlarga +$5</button></div>
         <div class="small">Odatda "Prays narxi" tanlanadi va ustama asosiy ekranda qo'shiladi. "+$5" — protsessor, videokarta, ona plata, xotira, SSD va monitorning har biriga $5 qo'shadi.</div></div>
@@ -561,6 +586,7 @@
       <div class="set"><p class="label">Hozirgi prays</p>${metaLine('M')}${metaLine('A')}
         <button class="linkbtn" id="resetBtn">Boshlang'ich narxlarga qaytarish</button></div>`;
     openSheet('Sozlamalar', '', body);
+    $('#themeSeg').querySelectorAll('button').forEach(b => b.onclick = () => { S.theme = b.dataset.v; save(); applyTheme(); $('#themeSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
     const ms = $('#modeSeg');
     ms.querySelectorAll('button').forEach(b => {
       b.classList.toggle('on', b.dataset.v === S.mode);
